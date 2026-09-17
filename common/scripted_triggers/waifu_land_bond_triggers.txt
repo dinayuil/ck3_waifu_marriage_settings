@@ -1,0 +1,64 @@
+# 纸片人婚姻设置 / Waifu Marriage Settings
+# 封地羁绊（自动誓约）+ 纸片人封臣自动开启「军团述任法」——触发器
+# Land Bond (auto-oath) + auto "军团述任法" for 2D vassals — triggers
+#
+# 本文件只【新增】触发器，不覆盖任何原版 / 婚舰通用库 / 幻萌入侵的触发器。
+# This file only ADDS triggers; it overrides nothing.
+
+# ──────────────────────────────────────────────────────────────────────────────
+# 依赖检查 / Dependency check
+# 二向箔核心库（anime_core_loaded）+ 婚舰通用库（hunjian_core_loaded）
+# Anime Core Lib (anime_core_loaded) + Hunjian Common Lib (hunjian_core_loaded)
+# ──────────────────────────────────────────────────────────────────────────────
+waifu_land_bond_libs_loaded_trigger = {
+	exists = global_var:anime_core_loaded
+	exists = global_var:hunjian_core_loaded
+}
+
+# ──────────────────────────────────────────────────────────────────────────────
+# 自动誓约的对象 / Who can be auto-oathed
+#   1. 是纸片人 / is a 2D character
+#   2. 尚未与任何人缔结誓约（oath_ring 带 oathed 旗标）
+#      not sworn to anyone yet (oath_ring carries the "oathed" trait flag)
+#
+# 刻意【不】检查这两项 / Deliberately NOT checked:
+#   - 年龄（婚舰通用库的 hunjian_enough_age）—— 启用本功能即无视年龄
+#     age (the Hunjian lib's hunjian_enough_age)
+#   - 好感 / 舰种资质（can_be_oath_by_ACTOR）
+#     opinion / ship-type requirement (can_be_oath_by_ACTOR)
+#     因为「封地」本身就是羁绊的由来，而不是好感的结果。
+#     the land grant itself is what creates the bond.
+#   若想恢复好感≥80 的门槛，把下面的 waifu_portrait_trigger 换成
+#   can_be_oath_by_ACTOR = { ACTOR = scope:... } 即可。
+# ──────────────────────────────────────────────────────────────────────────────
+waifu_land_bond_target_trigger = {
+	NOT = { has_trait_with_flag = oathed }
+	waifu_portrait_trigger = yes
+}
+
+# ──────────────────────────────────────────────────────────────────────────────
+# 「军团述任法」是否应当对该角色开启
+# Whether "军团述任法" (hm_admin_governor_succession_right) should be enabled
+#
+#   1. 本 mod 还没处理过这个角色（waifu_vice_right_applied 旗标）
+#      —— 目的是「只自动开一次」，之后玩家若手动关掉，本 mod 不会再强行改回去
+#   2. 头衔达到公爵级 —— 该契约项自身的 is_shown 就要求 primary_title.tier >= tier_duchy
+#      （伯爵级对应的是另一项「文武殊途」hm_admin_governor_county_right，不在此列）
+#   3. 政体属于港区系（government_uses_ganqu_bureaucracy，来自幻萌入侵 mod）
+#      —— 只有港区系的封建契约组里才有「军团述任法」这一项；
+#         其他政体（封建/氏族等）没有该项，强行设置会报错，所以必须先挡掉。
+#         未加载幻萌入侵时没有任何政体带这个旗标，条件自然不成立 → 静默跳过
+#   4. 依赖已加载（二向箔核心库 + 婚舰通用库）
+#   5. 是纸片人（最贵的一项，放最后短路）
+# ──────────────────────────────────────────────────────────────────────────────
+waifu_vice_right_target_trigger = {
+	NOT = { has_character_flag = waifu_vice_right_applied }
+
+	highest_held_title_tier >= tier_duchy
+
+	government_has_flag = government_uses_ganqu_bureaucracy
+
+	waifu_land_bond_libs_loaded_trigger = yes
+
+	waifu_portrait_trigger = yes
+}

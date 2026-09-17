@@ -38,5 +38,22 @@
  setting_waifu_hunjian_master_opinion_disabled_desc:0 "No opinion bonus between warship and owner"
  waifu_hunjian_master_opinion:0 "Beloved Partner"
 
+ rule_waifu_bond_on_land_grant:0 "Bond of the Land"
+ rule_waifu_bond_on_land_grant_desc:0 "When enabled, granting a #V county-tier or higher#! title to an #V un-sworn#! 2D character — or a 2D character inheriting a title inside your realm — immediately binds her to you with an oath. #high This is the bond between us.#!\n\n#weak Disabled by default. Requires: Anime Core Lib, Hunjian Common Lib.#!"
+ setting_waifu_bond_on_land_grant_enabled:0 "Enabled"
+ setting_waifu_bond_on_land_grant_enabled_desc:0 "Auto-oath on land grant / title inheritance.\n#weak Age is not checked, so underage 2D characters are auto-oathed as well.#!"
+ setting_waifu_bond_on_land_grant_disabled:0 "Disabled"
+ setting_waifu_bond_on_land_grant_disabled_desc:0 "No auto-oath; nothing changes (default)"
+
+ rule_waifu_vice_right_auto:0 "Auto \"Regimental Succession\" for 2D Vassals"
+ rule_waifu_vice_right_auto_desc:0 "When enabled, if one of your #V direct vassals#! is a 2D character (#V duke tier or higher#!, gangqu government), this mod automatically enables the #high hm_admin_governor_succession_right#! option in her vassal contract, which lets her hold the #V gangqu governor appointment succession law#! — the prerequisite that actually makes the shipgirl governor law's succession work.\n\n#weak Disabled by default. Only your direct vassals; AI realms are untouched. Each character is auto-processed only once, so a manual toggle will not be reverted.#!\n#weak Note: the \"enabled\" level of that contract option carries -5 vassal opinion.#!\n#weak Requires the HM Invasion mods (silently skipped when absent).#!"
+ setting_waifu_vice_right_auto_enabled:0 "Enabled"
+ setting_waifu_vice_right_auto_enabled_desc:0 "Auto-enable hm_admin_governor_succession_right for 2D direct vassals"
+ setting_waifu_vice_right_auto_disabled:0 "Disabled"
+ setting_waifu_vice_right_auto_disabled_desc:0 "Don't touch vassal contracts (default)"
+
+ waifu_land_bond_toast_title:0 "Bond of the Oath"
+ waifu_land_bond_toast_desc:0 "The new lord of this land has been bound to you by an oath — this is the bond between us."
+
  to_other_shiyue_interaction:0 "Extend a collective oath invitation to other 2D characters ([SCOPE.ScriptValue('to_other_shiyue_interaction_number')])"
  to_other_shiyue_interaction_tooltip:0 "Extend a collective [shiyue|E] oath invitation to other 2D characters to bind them"

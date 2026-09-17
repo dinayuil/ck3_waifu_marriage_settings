@@ -1,0 +1,149 @@
+# 纸片人婚姻设置 / Waifu Marriage Settings
+# 封地羁绊（自动誓约）+ 纸片人封臣自动开启「军团述任法」—— on_action 钩子
+# Land Bond (auto-oath) + auto "军团述任法" for 2D vassals — on_action hooks
+#
+# 全部以【追加 on_actions 列表】的方式挂到现有 on_action 上，
+# 不覆盖原版 / 婚舰通用库 / 幻萌入侵的任何 on_action 文件。
+# Everything here merely APPENDS to existing on_action lists; nothing is overridden.
+
+# ──────────────────────────────────────────────────────────────────────────────
+# 1. 头衔易手：封地授予 + 头衔继承
+#    on_title_gain 在「授予」和「继承」两种情况都会触发
+#    （继承时 scope:transfer_type = flag:inheritance），所以只挂这一处即可。
+#    root                  = 头衔的新持有者 / the new holder
+#    scope:title           = 易手的头衔 / the title changing hands
+#    scope:previous_holder = 前持有者（可能是死者）/ previous holder
+#    scope:transfer_type   = flag:granted / flag:inheritance / ...
+# ──────────────────────────────────────────────────────────────────────────────
+on_title_gain = {
+	on_actions = {
+		waifu_land_bond_on_title_gain
+		waifu_vice_right_on_title_gain
+	}
+}
+
+# ──────────────────────────────────────────────────────────────────────────────
+# 2. 领主获得新封臣
+#    root          = 获得封臣的角色（领主）/ the liege gaining the vassal
+#    scope:vassal  = 新封臣 / the vassal being gained
+# ──────────────────────────────────────────────────────────────────────────────
+on_vassal_gained = {
+	on_actions = {
+		waifu_vice_right_on_vassal_gained
+	}
+}
+
+# ──────────────────────────────────────────────────────────────────────────────
+# 3. 每年补漏
+#    用于覆盖「已经存在于存档里的封臣」以及加载旧存档的情况。
+#    root = 该可玩角色 / the playable character.
+#    只在玩家身上跑（AI 领地不做任何改动）。
+# ──────────────────────────────────────────────────────────────────────────────
+yearly_playable_pulse = {
+	on_actions = {
+		waifu_vice_right_yearly_pulse
+	}
+}
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 功能 1：封地羁绊 —— 把封地授予未誓约的纸片人，或纸片人在玩家领地内继承头衔时，
+#         自动与其缔结誓约。受游戏规则 waifu_bond_on_land_grant 控制。
+# Feature 1: Land Bond — auto-oath on land grant / title inheritance.
+#            Gated by the waifu_bond_on_land_grant game rule.
+# ══════════════════════════════════════════════════════════════════════════════
+waifu_land_bond_on_title_gain = {
+	trigger = {
+		# 注意：on_title_gain 触发极频繁（全世界每一个头衔易手都会走这里），
+		# 而 CK3 的 AND 块是按顺序短路求值的，因此把便宜的、过滤力强的条件放最前，
+		# 贵的 waifu_portrait_trigger 留在最后。
+		# on_title_gain fires very often; CK3 short-circuits AND blocks, so cheap
+		# and selective checks go first and the expensive ones go last.
+		has_game_rule = waifu_bond_on_land_grant_enabled
+
+		# 只认「封地」：伯爵及以上（男爵领、非领地头衔不算）
+		# Only county-tier or higher titles count as land
+		scope:title.tier >= tier_county
+
+		# 新持有者处于某位玩家的领地之内
+		# The new holder sits inside a player's realm
+		any_player = { is_liege_or_above_of = root }
+
+		waifu_land_bond_libs_loaded_trigger = yes
+
+		# 新持有者必须是尚未誓约的纸片人
+		waifu_land_bond_target_trigger = yes
+	}
+	effect = {
+		root = {
+			save_scope_as = waifu_land_bond_target
+		}
+		# 领主链上的一位玩家（单机必为玩家本人；联机时取其中一位）
+		# One player from the liege chain (the sole player in single-player)
+		random_player = {
+			limit = { is_liege_or_above_of = root }
+			save_scope_as = waifu_land_bond_master
+		}
+		waifu_land_bond_auto_oath_effect = yes
+	}
+}
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 功能 2：纸片人封臣 → 自动开启「军团述任法」
+#         （hm_admin_governor_succession_right，来自幻萌入侵 mod；
+#           它的「启用」档位会附带 subject_opinion = -5）
+# Feature 2: 2D vassals automatically get "军团述任法" enabled.
+#
+# 受游戏规则 waifu_vice_right_auto 控制，【默认关闭】。
+# Gated by the waifu_vice_right_auto game rule, DISABLED by default.
+#
+# 只作用于【玩家的直属封臣】；AI 领地不做改动。
+# 每个角色只自动处理一次（waifu_vice_right_applied 旗标）：
+# 之后你若在封建契约界面手动关掉它，本 mod 不会再强行改回去。
+# Only the player's DIRECT vassals; AI realms are untouched.
+# Each character is auto-processed only once, so a manual toggle is respected.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# 纸片人成为玩家的直属封臣 / a 2D character becomes one of the player's direct vassals
+waifu_vice_right_on_vassal_gained = {
+	trigger = {
+		has_game_rule = waifu_vice_right_auto_enabled
+		is_ai = no
+		scope:vassal = { waifu_vice_right_target_trigger = yes }
+	}
+	effect = {
+		scope:vassal = {
+			waifu_land_bond_apply_vice_right_effect = yes
+		}
+	}
+}
+
+# 玩家的直属封臣（纸片人、公爵及以上）获得头衔时补开
+# e.g. a waifu count inherits a duchy within the player's realm
+waifu_vice_right_on_title_gain = {
+	trigger = {
+		has_game_rule = waifu_vice_right_auto_enabled
+		liege = { is_ai = no }
+		waifu_vice_right_target_trigger = yes
+	}
+	effect = {
+		waifu_land_bond_apply_vice_right_effect = yes
+	}
+}
+
+# 每年补漏：把存档里已存在的纸片人直属封臣也补上
+# Yearly sweep so pre-existing vassals in an old save get covered too
+waifu_vice_right_yearly_pulse = {
+	trigger = {
+		has_game_rule = waifu_vice_right_auto_enabled
+		is_ai = no
+		any_vassal = { waifu_vice_right_target_trigger = yes }
+	}
+	effect = {
+		every_vassal = {
+			limit = { waifu_vice_right_target_trigger = yes }
+			waifu_land_bond_apply_vice_right_effect = yes
+		}
+	}
+}

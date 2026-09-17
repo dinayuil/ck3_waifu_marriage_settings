@@ -38,5 +38,22 @@
  setting_waifu_hunjian_master_opinion_disabled_desc:0 "婚舰与主人之间无好感加成"
  waifu_hunjian_master_opinion:0 "挚爱之人"
 
+ rule_waifu_bond_on_land_grant:0 "封地羁绊"
+ rule_waifu_bond_on_land_grant_desc:0 "开启后，当你把#V 伯爵及以上#!的封地授予一位#V 尚未誓约#!的纸片人，或者有纸片人在你的领地内继承了头衔时，她会立刻与你缔结誓约——#high 这就是我们之间的羁绊#!。\n\n#weak 默认关闭。需要前置模组：二向箔核心库、婚舰通用库。#!"
+ setting_waifu_bond_on_land_grant_enabled:0 "启用"
+ setting_waifu_bond_on_land_grant_enabled_desc:0 "封地授予 / 头衔继承时自动缔结誓约。\n#weak 不检查年龄，未成年人受封时也会被自动誓约。#!"
+ setting_waifu_bond_on_land_grant_disabled:0 "禁用"
+ setting_waifu_bond_on_land_grant_disabled_desc:0 "不自动缔结誓约，一切照旧（默认）"
+
+ rule_waifu_vice_right_auto:0 "纸片人封臣自动开启军团述任法"
+ rule_waifu_vice_right_auto_desc:0 "开启后，你的#V 直属封臣#!若是纸片人（#V 公爵及以上#!、港区系政体），本 mod 会自动把她的封建契约里的#high 军团述任法#!设为#V 启用#!，从而让她能持有#V 港区总督任命继承法#!——这正是舰娘总督法的轮替继承真正生效的前提。\n\n#weak 默认关闭。只作用于玩家的直属封臣，AI 领地不会被改动；每个角色只自动处理一次，之后你若在封建契约界面手动关掉它，本 mod 不会再强行改回去。#!\n#weak 注意：「军团述任法」的「启用」档位自带封臣好感 -5。#!\n#weak 需要前置模组：幻萌入侵系列（未加载时本功能静默跳过，不会报错）。#!"
+ setting_waifu_vice_right_auto_enabled:0 "启用"
+ setting_waifu_vice_right_auto_enabled_desc:0 "自动为纸片人直属封臣开启「军团述任法」"
+ setting_waifu_vice_right_auto_disabled:0 "禁用"
+ setting_waifu_vice_right_auto_disabled_desc:0 "不自动修改封建契约（默认）"
+
+ waifu_land_bond_toast_title:0 "羁绊之约"
+ waifu_land_bond_toast_desc:0 "此地的新主人因受封而与你缔结了誓约——这就是我们之间的羁绊。"
+
  to_other_shiyue_interaction:0 "向宫廷内的其他纸片人 ([SCOPE.ScriptValue('to_other_shiyue_interaction_number')]) 发出集体誓约的邀约"
  to_other_shiyue_interaction_tooltip:0 "向宫廷内的其他纸片人发出集体[shiyue|E]的邀约，以同她们缔结誓约"

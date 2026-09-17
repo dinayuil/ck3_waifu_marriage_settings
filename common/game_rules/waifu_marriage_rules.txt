@@ -55,6 +55,41 @@ waifu_hunjian_master_opinion = {
 	waifu_hunjian_master_opinion_disabled = { }   # 可关闭 / Can be disabled
 }
 
+# 控制「封地羁绊」：把封地授予未誓约的纸片人（或纸片人在玩家领地内继承头衔）时自动缔结誓约
+# Controls the "land bond": auto-oath an un-sworn 2D character when granted land,
+# or when a 2D character inherits a title inside the player's realm
+#
+# 启用后【不检查年龄】：婚舰通用库的年龄门槛（hunjian_enough_age）会被跳过，
+# 未成年人受封时也会被自动誓约。
+# When enabled the Hunjian lib's age gate (hunjian_enough_age) is NOT checked.
+waifu_bond_on_land_grant = {
+	categories = {
+		waifu
+	}
+	default = waifu_bond_on_land_grant_disabled
+	waifu_bond_on_land_grant_enabled = { }   # 可开启 / Can be enabled
+	waifu_bond_on_land_grant_disabled = { }  # 默认关闭 / Disabled by default
+}
+
+# 控制「纸片人封臣自动开启军团述任法」：
+# 玩家的直属封臣若是纸片人（公爵及以上、港区系政体），自动把封建契约里的
+# 「军团述任法」（hm_admin_governor_succession_right）设为「启用」，
+# 从而让舰娘总督法的轮替继承真正生效。
+# Controls auto-enabling "军团述任法" for the player's 2D vassals (duke+,
+# gangqu government), which is what makes the shipgirl governor law's
+# succession actually apply.
+#
+# 注意：该契约项的「启用」档位自带 subject_opinion = -5。
+# Note: the "enabled" level carries subject_opinion = -5.
+waifu_vice_right_auto = {
+	categories = {
+		waifu
+	}
+	default = waifu_vice_right_auto_disabled
+	waifu_vice_right_auto_enabled = { }   # 可开启 / Can be enabled
+	waifu_vice_right_auto_disabled = { }  # 默认关闭 / Disabled by default
+}
+
 # 控制“召唤婚舰参战”交互（玩家 ↔ 誓约纸片人）
 # Controls the "call sworn waifu to war" interaction (player <-> sworn 2D character)
 #
