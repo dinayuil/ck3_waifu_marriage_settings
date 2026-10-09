@@ -38,44 +38,28 @@ marriage_interaction_valid_target_trigger = {
 	# ══════════════════════════════════════════════════════════════════
 
 	# Clergy cannot marry if their faith doesn't allow it
+	# 1.20 起原版改用 marriage_clergy_can_marry_trigger（rite 参数 + 教会局势判定），
+	# 本覆盖同步调用新版触发器，与原版神职结婚判定保持一致。
 	trigger_if = {
 		limit = {
-			scope:secondary_actor = {
-				is_clergy = yes
-				NOT = {
-					faith = {
-						has_doctrine_parameter = clergy_can_marry
-					}
-				}
-			}
+			scope:secondary_actor = { is_clergy = yes }
 		}
 		custom_description = {
 			text = character_is_clergy_and_cannot_marry
 			subject = scope:secondary_actor
 			object = scope:secondary_recipient
-			scope:secondary_actor = {
-				is_clergy = no
-			}
+			scope:secondary_actor = { marriage_clergy_can_marry_trigger = yes }
 		}
 	}
 	trigger_else_if = {
 		limit = {
-			scope:secondary_recipient = {
-				is_clergy = yes
-				NOT = {
-					faith = {
-						has_doctrine_parameter = clergy_can_marry
-					}
-				}
-			}
+			scope:secondary_recipient = { is_clergy = yes }
 		}
 		custom_description = {
 			text = character_is_clergy_and_cannot_marry
 			subject = scope:secondary_recipient
 			object = scope:secondary_actor
-			scope:secondary_recipient = {
-				is_clergy = no
-			}
+			scope:secondary_recipient = { marriage_clergy_can_marry_trigger = yes }
 		}
 	}
 	#Marriage
@@ -150,7 +134,7 @@ marriage_interaction_valid_target_trigger = {
 # Overrides allowed_to_marry_same_sex_trigger to add waifu same-sex exemption
 #
 # 合并两方逻辑：
-#   1. 原版：has_game_rule = accepted_same_sex_marriage + 宗教教义检查
+#   1. 原版：has_game_rule = accepted_same_sex_marriage + rite 同性婚姻参数
 #   2. 本 mod：纸片人 + waifu_same_sex_marriage_enabled
 #
 # 作用：阻止 AI 因信仰不接受同性婚姻而对同性纸片人夫妻发起离婚（+100分来源）
@@ -159,14 +143,11 @@ marriage_interaction_valid_target_trigger = {
 # ══════════════════════════════════════════════════════════════════════════════
 allowed_to_marry_same_sex_trigger = {
 	OR = {
-		# ── 原版逻辑 / Vanilla logic ─────────────────────────────────────────
+		# ── 原版逻辑 / Vanilla logic（1.20 起：同性婚姻看 rite 参数）─────────
 		AND = {
 			has_game_rule = accepted_same_sex_marriage
-			faith = {
-				NOR = {
-					has_doctrine_parameter = homosexuality_shunned
-					has_doctrine_parameter = homosexuality_illegal
-				}
+			rite = {
+				rite_has_parameter = homosexuality_accepted
 			}
 		}
 
@@ -237,10 +218,12 @@ waifu_same_sex_could_marry_trigger = {
 		}
 	}
 	# 近亲禁婚 / Consanguinity check
+	# 1.20 起原版近亲判定改为 rite（rite_allows_marriage_consanguinity_trigger），
+	# 旧的 faith_allows_marriage_consanguinity_trigger 已从游戏中移除。
 	trigger_if = {
 		limit = { NOT = { is_courtier_of = $CHARACTER$ } }
-		faith = {
-			faith_allows_marriage_consanguinity_trigger = {
+		rite = {
+			rite_allows_marriage_consanguinity_trigger = {
 				CHARACTER_1 = scope:can_marry_check
 				CHARACTER_2 = $CHARACTER$
 			}
@@ -248,8 +231,8 @@ waifu_same_sex_could_marry_trigger = {
 	}
 	trigger_if = {
 		limit = { $CHARACTER$ = { NOT = { is_courtier_of = scope:can_marry_check } } }
-		$CHARACTER$.faith = {
-			faith_allows_marriage_consanguinity_trigger = {
+		$CHARACTER$.rite = {
+			rite_allows_marriage_consanguinity_trigger = {
 				CHARACTER_1 = scope:can_marry_check
 				CHARACTER_2 = $CHARACTER$
 			}

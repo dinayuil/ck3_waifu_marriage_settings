@@ -1,17 +1,17 @@
-# 覆盖 HM/WSG mod 的 hm_set_second_oath_interaction（顶部圆圈点击后打开的“选择要誓约的纸片人”交互）
+# 覆盖婚舰通用库的 shiyue_three_party_interaction（顶部“誓约一位新的{}”圆圈点击后
+# 打开的“选择要誓约的纸片人”交互）。婚舰通用库自 1.20 更新起用该三方交互取代了
+# 旧的 hm_set_second_oath_interaction，本 mod 覆盖新名。
 #
-# 原版 populate_actor_list 用 every_courtier_or_guest + warshipgirl_trigger（只列廷臣里的战舰少女）。
-# 这里改为【玩家领地内的廷臣/宾客 + 封臣】（every_courtier_or_guest + every_vassal）+ waifu_portrait_trigger，
+# 原版 populate_actor_list 用 every_courtier_or_guest + can_be_oath_by_ACTOR_shown
+#（婚舰通用库 1.20 版本只列廷臣/宾客）。这里改为【玩家领地内的廷臣/宾客 + 封臣】
+#（every_courtier_or_guest + every_vassal）+ waifu_portrait_trigger，
 # 使列表包含玩家领地内所有纸片人（含封臣、自为主人的），避免全图遍历卡顿。
-# desc 借用婚舰通用库的 set_shiyue_interaction_desc，避免依赖 HM 的本地化。
-# 注意：需要你的 mod 在【加载顺序】上位于 HM/WSG mod 之后，否则此覆盖不生效。
+# 注意：需要你的 mod 在【加载顺序】上位于婚舰通用库（及 HM/WSG）之后，否则此覆盖不生效。
 
-hm_set_second_oath_interaction = {
+shiyue_three_party_interaction = {
 	category = interaction_category_friendly
 	common_interaction = yes
-	ai_frequency = 0
 	icon = shiyue
-	desc = set_shiyue_interaction_desc
 	needs_recipient_to_open = yes
 	populate_actor_list = {
 		scope:actor = {
@@ -37,9 +37,6 @@ hm_set_second_oath_interaction = {
 	}
 	is_shown = {
 		scope:recipient = scope:actor
-		scope:actor = {
-			is_ai = no
-		}
 	}
 	has_valid_target_showing_failures_only = {
 		scope:actor = {

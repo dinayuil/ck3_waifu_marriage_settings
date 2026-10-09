@@ -1,12 +1,13 @@
-# 覆盖 HM/WSG mod 的 action_send_shiyue 顶部快捷动作（“誓约一位新的{}”圆圈提醒）
+# 覆盖婚舰通用库的 action_send_shiyue 顶部快捷动作（“誓约一位新的{}”圆圈提醒）
 #
-# 原版（common/important_actions/hm_base_important_actions.txt）用 any_courtier + warshipgirl_trigger，
-# 只统计玩家的【廷臣】里的【战舰少女】。这里改为【廷臣/宾客 或 封臣】（any_courtier_or_guest 或 any_vassal）
+# 婚舰通用库 1.20 版的 action_send_shiyue 用 any_courtier + can_be_oath_by_ACTOR_shown，
+# 只统计玩家的【廷臣/宾客】。这里改为【廷臣/宾客 或 封臣】（any_courtier_or_guest 或 any_vassal）
 # + waifu_portrait_trigger：
-#   - 覆盖所有纸片人类型（不只战舰少女）
+#   - 覆盖所有纸片人类型（不只特定舰种）
 #   - 包含玩家的【封臣】、【自己也是主人（有自己的婚舰）】的纸片人
-# 点击后打开的交互也一并覆盖（见 common/character_interactions/），因此不依赖 HM 也能用。
-# 注意：需要你的 mod 在【加载顺序】上位于 HM/WSG mod 之后，否则此覆盖不生效。
+# 点击后打开的交互也一并覆盖（shiyue_three_party_interaction，见 common/character_interactions/），
+# 因此不依赖 HM 也能用。
+# 注意：需要你的 mod 在【加载顺序】上位于婚舰通用库（及 HM/WSG）之后，否则此覆盖不生效。
 
 action_send_shiyue = {
 	type = alert
@@ -45,7 +46,7 @@ action_send_shiyue = {
 	}
 	effect = {
 		open_interaction_window = {
-			interaction = hm_set_second_oath_interaction
+			interaction = shiyue_three_party_interaction
 			actor = scope:actor
 			recipient = scope:recipient
 		}
