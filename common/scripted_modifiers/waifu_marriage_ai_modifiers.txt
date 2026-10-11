@@ -1,0 +1,299 @@
+# 纸片人同性婚姻 · AI 接受度豁免 / Waifu Same-Sex Marriage AI Acceptance Carve-out
+#
+# 覆盖原版 scripted mechanic marriage_ai_accept_fertility_modifier（联姻接受度权重表）。
+# 满足以下全部条件时，不再给同性婚配施加生育相关负评估：
+#   - 纸片人同性婚姻规则开启（waifu_same_sex_marriage_enabled）
+#   - 双方（secondary_actor 与 secondary_recipient）都是纸片人
+#   - 双方同性
+# 被去除的两条原版扣分：
+#   1. -200 "SAME_SEX_MARRIAGE_FERTILITY_REASON"（同性婚姻生育顾虑；
+#      仅当 secondary_recipient 是统治者本人或首要继承人且孩子不足 2 个时触发）
+#   2. MARRY_AGE 两处按年龄逐岁扣分（29 岁以上女性 -5/岁；女孩订婚 20 岁以上女性 -5/岁）
+#      → 只豁免同性对；异性中的高龄新娘仍按原版扣分
+# 规则关闭、双方不是纸片人、或异性组合时，本覆盖与原版行为完全一致。
+#
+# 覆盖对象被 arrange_marriage_interaction（ arranging both players and AI marriage）
+# 与 marry_off_interaction（AI 嫁出/联姻提案）的 ai_accept 共用，覆盖一处全部生效。
+# 使用 NAND（"全部成立才豁免"）而不是 NOR，避免误豁免其他组合。
+# 若其他 mod 也覆盖此 scripted_modifier 需手动合并。
+#
+# 前置模组：二向箔核心库（waifu_portrait_trigger / global_var:anime_core_loaded）
+
+marriage_ai_accept_fertility_modifier = {
+	# ── 原版内容（在 limit 处加入纸片人同性豁免）/ Vanilla block with carve-out ──
+	modifier = { # A debuff for no fertility to same-sex marriage
+		add = -200
+		desc = SAME_SEX_MARRIAGE_FERTILITY_REASON
+
+		# 纸片人豁免：同性婚姻规则开 + 双方纸片人 + 双方同性 → 本条不生效
+		NAND = {
+			exists = global_var:anime_core_loaded
+			has_game_rule = waifu_same_sex_marriage_enabled
+			scope:secondary_actor = { waifu_portrait_trigger = yes }
+			scope:secondary_actor = { sex_same_as = scope:secondary_recipient }
+			scope:secondary_recipient = { waifu_portrait_trigger = yes }
+		}
+
+		scope:secondary_recipient = {
+			allowed_to_marry_same_sex_trigger = yes
+			sex_same_as = scope:secondary_actor
+			OR = {
+				is_ruler = yes
+				AND = {
+					exists = scope:recipient.primary_heir
+					scope:recipient.primary_heir = { this = scope:secondary_recipient }
+				}
+			}
+			NOT = {
+				any_child = {
+					count >= 2
+				}
+			}
+		}
+	}
+	###############
+	# PROCREATION #
+	###############
+	compare_modifier = { # Recipient is reluctant to marry old women (procreation is a key factor)
+		trigger = {
+			# 纸片人豁免：同性婚姻规则开 + 双方纸片人 + 双方同性 → 不按年龄扣分
+			NAND = {
+				exists = global_var:anime_core_loaded
+				has_game_rule = waifu_same_sex_marriage_enabled
+				scope:secondary_actor = { waifu_portrait_trigger = yes }
+				scope:secondary_actor = { sex_same_as = scope:secondary_recipient }
+				scope:secondary_recipient = { waifu_portrait_trigger = yes }
+			}
+			scope:secondary_actor = {
+				effective_age > 29
+				is_female = yes
+			}
+			scope:secondary_recipient = {
+				is_adult = yes
+				OR = {
+					AND = {
+						exists = scope:secondary_recipient.dynasty
+						scope:secondary_recipient.dynasty = {
+							OR = {
+								any_dynasty_member = {
+									count >= 2
+								}
+								dynasty_prestige_level > 1
+							}
+						}
+					}
+					is_ruler = yes
+					is_close_or_extended_family_of = scope:recipient
+					AND = {
+						exists = scope:recipient.player_heir
+						this = scope:recipient.player_heir
+					}
+				}
+			}
+		}
+		target = scope:secondary_actor
+		value = effective_age
+		multiplier = -5.0
+		step = 1
+		offset = -29
+		desc = MARRY_AGE
+	}
+
+	compare_modifier = { # Recipient is VERY reluctant to betrothe old women to boys
+		trigger = {
+			# 纸片人豁免：同性婚姻规则开 + 双方纸片人 + 双方同性 → 不按年龄扣分
+			NAND = {
+				exists = global_var:anime_core_loaded
+				has_game_rule = waifu_same_sex_marriage_enabled
+				scope:secondary_actor = { waifu_portrait_trigger = yes }
+				scope:secondary_actor = { sex_same_as = scope:secondary_recipient }
+				scope:secondary_recipient = { waifu_portrait_trigger = yes }
+			}
+			scope:secondary_actor = {
+				effective_age > 20
+				is_female = yes
+			}
+			scope:secondary_recipient = {
+				is_adult = no
+			}
+		}
+		target = scope:secondary_actor
+		value = effective_age
+		multiplier = -5.0
+		step = 1
+		offset = -20
+		desc = MARRY_AGE
+	}
+
+	modifier = { # A Recipient is unlikely to agree to a marriage where the Secondary_recipient is fertile and the Secondary_actor isn't even if Secondary_recipient has children
+		add = -100
+
+		scope:secondary_recipient = {
+			OR = {
+				fertility > 0.1
+				is_adult = no
+			}
+			OR = {
+				AND = {
+					exists = scope:secondary_recipient.dynasty
+					scope:secondary_recipient.dynasty = {
+						OR = {
+							any_dynasty_member = {
+								count >= 2
+							}
+							dynasty_prestige_level > 1
+						}
+					}
+				}
+				is_ruler = yes
+				is_close_or_extended_family_of = scope:recipient
+				AND = {
+					exists = scope:recipient.player_heir
+					this = scope:recipient.player_heir
+				}
+			}
+			OR = {
+				is_female = no
+				effective_age < 45
+			}
+			any_child = { }
+		}
+		scope:secondary_actor = {
+			is_adult = yes
+			OR = {
+				fertility < 0.1
+				AND = {
+					is_female = yes
+					effective_age >= marriage_female_fertility_cutoff_age_value
+				}
+			}
+		}
+		desc = MARRY_LOW_FERTILITY_REASON
+	}
+
+	modifier = { # A Recipient is VERY unlikely to agree to a marriage where the Secondary_recipient is fertile and the Secondary_actor isn't if Secondary_recipient doesn't have children
+		add = -200
+
+		scope:secondary_recipient = {
+			OR = {
+				fertility > 0.1
+				is_adult = no
+			}
+			OR = {
+				AND = {
+					exists = scope:secondary_recipient.dynasty
+					scope:secondary_recipient.dynasty = {
+						OR = {
+							any_dynasty_member = {
+								count >= 2
+							}
+							dynasty_prestige_level > 1
+						}
+					}
+				}
+				is_ruler = yes
+				is_close_or_extended_family_of = scope:recipient
+				AND = {
+					exists = scope:recipient.player_heir
+					this = scope:recipient.player_heir
+				}
+			}
+			OR = {
+				is_female = no
+				effective_age < 45
+			}
+			any_child = {
+				count < 1
+			}
+		}
+		scope:secondary_actor = {
+			is_adult = yes
+			OR = {
+				fertility < 0.1
+				AND = {
+					is_female = yes
+					effective_age >= marriage_female_fertility_cutoff_age_value
+				}
+			}
+		}
+		desc = MARRY_LOW_FERTILITY_REASON
+	}
+
+	modifier = { # A Recipient is VERY unlikely to agree to a marriage where the Secondary_recipient is a fertile woman and the Secondary_actor is an underage boy who won't become an adult before the woman is infertile
+		add = -200
+
+		scope:secondary_recipient = {
+			is_female = yes
+			is_adult = yes
+			effective_age < 45
+			OR = {
+				AND = {
+					exists = scope:secondary_recipient.dynasty
+					scope:secondary_recipient.dynasty = {
+						OR = {
+							any_dynasty_member = {
+								count >= 2
+							}
+							dynasty_prestige_level > 1
+						}
+					}
+				}
+				is_ruler = yes
+				is_close_or_extended_family_of = scope:recipient
+				AND = {
+					exists = scope:recipient.player_heir
+					this = scope:recipient.player_heir
+				}
+			}
+		}
+		scope:secondary_actor = {
+			is_adult = no
+		}
+		marriage_fertile_age_reverse_value >= 43
+
+		desc = MARRY_LOW_FERTILITY_REASON
+	}
+
+	modifier = { # A Recipient is VERY unlikely to agree to a marriage where the Secondary_actor is a woman and the Secondary_recipient is an underage boy who won't become an adult before the woman is infertile
+		add = -200
+
+		scope:secondary_actor = {
+			is_female = yes
+			is_adult = yes
+		}
+		scope:secondary_recipient = {
+			is_adult = no
+			OR = {
+				AND = {
+					exists = scope:secondary_recipient.dynasty
+					scope:secondary_recipient.dynasty = {
+						OR = {
+							any_dynasty_member = {
+								count >= 2
+							}
+							dynasty_prestige_level > 1
+						}
+					}
+				}
+				is_ruler = yes
+				is_close_or_extended_family_of = scope:recipient
+				AND = {
+					exists = scope:recipient.player_heir
+					this = scope:recipient.player_heir
+				}
+			}
+		}
+		marriage_fertile_age_value >= 43
+
+		desc = MARRY_LOW_FERTILITY_REASON
+	}
+
+	modifier = {
+		add = -50
+
+		scope:secondary_actor = {
+			is_incapable = yes
+		}
+		desc = MARRY_INCAPABLE_REASON
+	}
+}
