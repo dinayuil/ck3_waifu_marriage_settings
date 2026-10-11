@@ -13,16 +13,20 @@ CK3 mod，为纸片人角色定制婚姻行为，并兼容婚舰通用库的誓�
 ## 功能
 
 ### 1. 纸片人婚姻设置（游戏规则，默认开启）
-满足 `waifu_portrait_trigger` 的纸片人角色**只能**与同为纸片人的角色结婚或订婚，非纸片人角色无法与其结婚。可在游戏规则中关闭。
+满足 `waifu_portrait_trigger` 的纸片人角色**只能**与同为纸片人的角色结婚或订婚，非纸片人角色无法与其结婚。
+
+同时**禁止混合侧室**（同属本规则控制）：纸片人不能成为非纸片人的侧室，纸片人也不能收非纸片人为侧室。禁令在交互源头生效，覆盖原版全部纳妾入口——直接纳妾（含 AI 自动从廷臣/囚犯纳侧室）、送礼侧室、朝贡索要/索取侧室。可在游戏规则中关闭。
 
 ### 2. 纸片人同性婚姻（游戏规则，默认开启）
-纸片人**无视宗教教义和性别限制**，可与同性角色结婚；若同时开启“纸片人只能与纸片人结婚”，则仅限纸片人之间。AI 不会因为信仰不认可同性婚姻而对已婚同性纸片人夫妻发起离婚。可在游戏规则中关闭。
+纸片人**无视宗教教义和性别限制**，可与同性角色结婚；若同时开启“纸片人只能与纸片人结婚”，则仅限纸片人之间。**同性纸片人侧室同样不受性别限制**。AI 不会因为信仰不认可同性婚姻而对已婚同性纸片人夫妻发起离婚。可在游戏规则中关闭。
+
+> 兜底机制：原版少数事件（异国王子求亲、说媒、私通等）绕过交互判定直接结婚，这类婚姻在**落地的瞬间**即被 `on_marriage` 钩子解除；同理还有一条 `on_concubinage` 兜底钩子，防止未来未知路径产生混合侧室。双方都是纸片人时该钩子不做任何处理。
 
 ### 3. 誓约关系继承（需要婚舰通用库）
 玩家角色死亡、继承人接管后，**原有的所有誓约关系（hunjian/shiyuezhe）自动转移**给继承人。若同时使用 WSG 扩展包，继承人还会获得对应数量的**誓约纪念章（tidu_ring）**特质 XP。
 
 ### 4. 拒绝纸片人参战召唤豁免（游戏规则，默认开启）
-当纸片人**通过原版召唤交互**（同盟召唤 `call_ally_interaction`、家族召唤、王朝召唤）发起战争并召唤别人参与时，**被召唤者拒绝不会受到任何惩罚**（无名声损失、无负面好感修正）。可在游戏规则中关闭。
+当纸片人**通过原版召唤交互**（同盟召唤 `call_ally_interaction`、家族召唤、宗族召唤）发起战争并召唤别人参与时，**被召唤者拒绝不会受到任何惩罚**（无名声损失、无负面好感修正）。可在游戏规则中关闭。
 
 > 判定只看「召唤者是纸片人 + 规则开启」，**不区分被召唤者是玩家还是 AI**——AI 之间拒绝纸片人的召唤同样豁免。
 
@@ -121,6 +125,7 @@ common/
   important_actions/       覆盖“誓约一位新的{}”顶部提醒；新增“召唤婚舰”顶部提醒
   on_action/               玩家死亡时的誓约继承钩子，以及婚舰好感维护钩子
                            + 封地羁绊（on_title_gain）与军团述任法（on_vassal_gained / yearly_playable_pulse）钩子（新增）
+                           + 混合婚姻/侧室保底解散钩子（on_marriage / on_concubinage 追加式，新增）
 events/
   waifu_call_to_arms_events.txt   覆盖 call_ally.0101，实现拒绝参战豁免
 localization/
@@ -132,6 +137,8 @@ localization/
 
 - 覆盖 `marriage_interaction_valid_target_trigger`：添加纸片人婚姻设置检查；已同步 1.20 婚姻判定（神职结婚改用新触发器 `marriage_clergy_can_marry_trigger`，1.20 将其从 faith 教义判定改为 rite/教会局势判定）
 - 覆盖 `allowed_to_marry_same_sex_trigger`：为纸片人豁免同性婚姻限制，阻止 AI 发起离婚；1.20 起原版判定改为 `rite_has_parameter = homosexuality_accepted`，本覆盖已同步该语义并保留纸片人豁免分支
+- 覆盖 5 个原版纳妾触发器（`can_take_as_concubine_character_trigger` / `can_become_concubine_of_character_trigger` / `can_become_concubine_of_character_valid_trigger` / `can_be_offered_as_concubine_to_character_trigger` / `make_concubine_is_valid_trigger`）：在开头插入「一方是纸片人 → 双方都必须是纸片人」检查，本体照抄原版。覆盖面包含 make_concubine / find_concubine / ai_make_concubine / offer_concubine 四个交互以及 bp2、tgp 朝贡体系的侧室索取——其中 `ai_make_concubine`（AI 自动纳侧室）走的正是 `make_concubine_is_valid_trigger`。同性纸片人侧室依赖 `allowed_to_marry_same_sex_trigger` 覆盖中的豁免，不受性别限制
+- 新增 `on_marriage` / `on_concubinage` 兜底钩子：原版少数事件用 `marry` / `marry_matrilineal` 效果**直接成婚**（异国王子求亲 court.0108、court_yearly 说媒、diplomacy_family 恋人成婚、农妇私通等），完全绕过交互判定，无法前置拦截；这些婚姻在落地瞬间被解除混合组合（`divorce` / `remove_concubine`），双方都是纸片人时不做任何处理。钩子按事件触发、无周期扫描，on_actions 注册为追加式，与原版及其他 mod 共存
 - 新增 `waifu_same_sex_can_marry_trigger` / `waifu_same_sex_could_marry_trigger`：专供同性纸片人婚姻使用的触发器
 - 新增 `on_death` 钩子：转移誓约关系及纪念章特质
 - 覆盖 `call_ally.0101` 事件：拒绝纸片人参战召唤后，撤销名声损失和好感修正。判定只看「召唤者是纸片人 + 规则开启」，**不区分被召唤者是玩家还是 AI**（AI 之间同样豁免）
@@ -160,7 +167,9 @@ localization/
 - **已适配 CK3 1.20.0 "Crozier"（By God Alone）**：1.20 将婚姻宗教判定改为 rite 体系（`faith_allows_marriage_consanguinity_trigger` 已移除，原版改用 `rite_allows_marriage_consanguinity_trigger`），本 mod 同步了相关自行实现触发器；婚舰通用库 1.20 更新后政体旗标拼写为 `government_uses_gangqu_bureaucracy`、誓约交互为 `shiyue_three_party_interaction`，均已同步。前置库（二向箔核心库 / 婚舰通用库 / 幻萌入侵）本身已适配 1.20，请保持其为最新版
 - 不修改原版婚姻互动本体，兼容性较好
 - **「召唤婚舰参战」是全新交互（`waifu_call_to_war_interaction`），不覆盖 `call_ally_interaction` / `call_house_member_to_war_interaction` / `call_dynasty_member_to_war_interaction` 中的任何一个，也复用了原版 UI，与其他 mod 冲突风险极低**
-- 若其他 mod 也覆盖 `marriage_interaction_valid_target_trigger` 或 `allowed_to_marry_same_sex_trigger`，需手动合并
+- 若其他 mod 也覆盖 `marriage_interaction_valid_target_trigger`、`allowed_to_marry_same_sex_trigger` 或 5 个纳妾触发器（`can_take_as_concubine_character_trigger` / `can_become_concubine_of_character_trigger` / `can_become_concubine_of_character_valid_trigger` / `can_be_offered_as_concubine_to_character_trigger` / `make_concubine_is_valid_trigger`），需手动合并
+- `on_marriage` / `on_concubinage` 保底钩子是追加式注册，与原版及其他 mod 的已婚角色挂钩可以共存
+- 后果说明：被兜底钩子解除的混合婚姻走原版 `divorce` 效果，可能短暂产生婚姻相关副作用（记忆、好感修正）后立即清除，属预期行为
 - 本 mod 文件名以 `w` 开头，字母序靠后，会覆盖同名触发器的其他定义（如 `free_marriage`）
 - 若启用「幻萌入侵」mod，请将本 mod 置于其**下方加载**，否则本 mod 对顶部圆圈/交互的覆盖无效（本 mod 不依赖幻萌入侵，未加载时其余功能照常）
 - **功能 9 / 10 的钩子全部是「追加 `on_actions` 列表」**（`on_title_gain` / `on_vassal_gained` / `yearly_playable_pulse`），不覆盖任何 on_action 文件，因此与幻萌入侵及其他 mod 的同类钩子可以共存

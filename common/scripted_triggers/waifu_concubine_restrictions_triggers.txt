@@ -1,0 +1,276 @@
+# 纸片人纳妾限制 / Waifu Concubinage Restriction
+#
+# 覆盖原版 5 个纳妾相关触发器，加入「恰好一方是纸片人 -> 禁止」检查：
+#   - 纸片人不能成为非纸片人的侧室
+#   - 纸片人不能收非纸片人为侧室
+#   - 动作双方都是纸片人时不做任何限制（同性纸片人侧室因此不受性别限制，
+#     性别豁免依赖 waifu_marriage_settings_triggers.txt 里对
+#     allowed_to_marry_same_sex_trigger 的同款覆盖逻辑）
+#
+# 覆盖策略与 waifu_marriage_settings_triggers.txt 一致：完整复制原版触发器
+# 本体，并在开头插入纸片人检查。覆盖的触发器（若其他 mod 也覆盖需手动合并）：
+#   can_take_as_concubine_character_trigger
+#   can_become_concubine_of_character_trigger
+#   can_become_concubine_of_character_valid_trigger
+#   can_be_offered_as_concubine_to_character_trigger
+#   make_concubine_is_valid_trigger
+#
+# 覆盖后的覆盖面（原版全部纳妾入口）：
+#   make_concubine / find_concubine 交互（玩家纳侧室）
+#   ai_make_concubine（AI 自动从廷臣/囚犯纳侧室）
+#   offer_concubine（送侧室给其他统治者，AI 会主动对邻国/宗主/领主使用）
+#   朝贡体系索要/索取侧室（bp2 朝贡、tgp 朝贡、tgp 属国行动）
+#   侧室列表 UI（make/find/offer 的 populate_recipient_list 与 can_send）
+#
+# 前置模组：二向箔核心库（waifu_portrait_trigger / global_var:anime_core_loaded）
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 以下为全新触发器（不覆盖任何现有触发器，仅供本 mod 内部使用）
+# ══════════════════════════════════════════════════════════════════════════════
+
+# 侧室配对检查：当前 scope = 侧室候选人，$CHARACTER$ = 未来的夫主
+# 「一方是纸片人 -> 双方都必须是纸片人」；双方都不是纸片人时不产生任何限制
+waifu_concubine_owner_check_trigger = {
+	trigger_if = {
+		limit = {
+			exists = global_var:anime_core_loaded
+			has_game_rule = waifu_marriage_settings_enabled
+			OR = {
+				waifu_portrait_trigger = yes
+				$CHARACTER$ = { waifu_portrait_trigger = yes }
+			}
+		}
+		custom_tooltip = {
+			text = waifu_must_concubine_waifu
+			AND = {
+				waifu_portrait_trigger = yes
+				$CHARACTER$ = { waifu_portrait_trigger = yes }
+			}
+		}
+	}
+}
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 原版触发器覆盖（本体一字未改，仅在开头插入纸片人检查）
+# ══════════════════════════════════════════════════════════════════════════════
+
+# 原版用途：can_become_concubine_of_character_valid_trigger 内部调用的大多数检查
+# scope = 侧室候选人，$CHARACTER$ = 未来的夫主
+can_take_as_concubine_character_trigger = {
+	# 1. 纸片人纳妾检查 / Waifu concubinage check
+	waifu_concubine_owner_check_trigger = { CHARACTER = $CHARACTER$ }
+
+	# ── 以下为原版内容 / Vanilla below ──
+	save_temporary_scope_as = can_marry_check
+	can_marry_common_trigger = yes
+	$CHARACTER$ = { can_marry_common_trigger = yes }
+	#Opposite genders if you don't have accepted same-sex marriage game rule enabled and your faith supports it
+	trigger_if = {
+		limit = {
+			$CHARACTER$ = { allowed_to_marry_same_sex_trigger = no }
+		}
+		sex_opposite_of = $CHARACTER$
+	}
+	#Faith hostility & consanguinity
+	trigger_if = {
+		limit = { NOT = { is_courtier_of = $CHARACTER$ } } #If you're someone's courtier, your liege can marry you anyway
+		rite = {
+			rite_allows_marriage_consanguinity_trigger = {
+				CHARACTER_1 = scope:can_marry_check
+				CHARACTER_2 = $CHARACTER$
+			}
+			#faith_hostility_level = {
+			#	target = $CHARACTER$.faith
+			#	value < faith_hostility_prevents_marriage_level
+			#}
+		}
+	}
+	trigger_if = {
+		limit = { $CHARACTER$ = { NOT = { is_courtier_of = scope:can_marry_check } } } #If you're someone's courtier, your liege can marry you anyway
+		$CHARACTER$.rite = {
+			rite_allows_marriage_consanguinity_trigger = {
+				CHARACTER_1 = scope:can_marry_check
+				CHARACTER_2 = $CHARACTER$
+			}
+			#faith_hostility_level = {
+			#	target = scope:can_marry_check.faith
+			#	value < faith_hostility_prevents_marriage_level
+			#}
+		}
+	}
+	NOT = {
+		scope:can_marry_check = { is_spouse_of = $CHARACTER$ }
+	}
+}
+
+# 原版用途：make_concubine / find_concubine / offer_concubine 的候选列表与判定
+# scope = 侧室候选人，$CHARACTER$ = 未来的夫主
+can_become_concubine_of_character_trigger = {
+	# 1. 纸片人纳妾检查 / Waifu concubinage check
+	waifu_concubine_owner_check_trigger = { CHARACTER = $CHARACTER$ }
+
+	# ── 以下为原版内容 / Vanilla below ──
+	is_available_quick = {
+		adult = yes
+		ruler = no
+		advanced_ruler = no
+		hostage = no
+	}
+	trigger_if = {
+		limit = {
+			NOT = { is_imprisoned_by = $CHARACTER$ }
+		}
+		is_married = no
+		is_betrothed = no
+		is_concubine = no
+		number_of_concubines = 0
+	}
+	trigger_if = {
+		limit = {
+			is_imprisoned_by = $CHARACTER$
+			is_married = yes
+		}
+		NOT = { is_spouse_of = $CHARACTER$ }
+	}
+	NOR = {
+		is_concubine_of = $CHARACTER$
+		has_character_flag = has_been_offered_as_concubine
+	}
+	could_marry_character_trigger = { CHARACTER = $CHARACTER$ } #Gender, recent divorce, allowed to marry, no illegal incest etc.
+}
+
+# 原版用途：朝贡体系（bp2 / tgp）与 tgp 属国「送出侧室」行动的严格判定
+# scope = 侧室候选人，$CHARACTER$ = 未来的夫主
+can_become_concubine_of_character_valid_trigger = {
+	# 1. 纸片人纳妾检查 / Waifu concubinage check
+	waifu_concubine_owner_check_trigger = { CHARACTER = $CHARACTER$ }
+
+	# ── 以下为原版内容 / Vanilla below ──
+	is_available_quick = {
+		adult = yes
+		ruler = no
+		advanced_ruler = no
+	}
+	trigger_if = {
+		limit = {
+			NOT = { is_imprisoned_by = $CHARACTER$ }
+		}
+		is_married = no
+		is_betrothed = no
+		is_concubine = no
+		is_diarch = no
+		number_of_concubines = 0
+	}
+	trigger_if = {
+		limit = {
+			is_imprisoned_by = $CHARACTER$
+			is_married = yes
+		}
+		NOT = { is_spouse_of = $CHARACTER$ }
+	}
+	NOR = {
+		is_concubine_of = $CHARACTER$
+		has_character_flag = has_been_offered_as_concubine
+	}
+	can_take_as_concubine_character_trigger = { CHARACTER = $CHARACTER$ } #Gender, allowed to marry, no illegal incest etc.
+	has_any_disease_trigger = no
+	has_easily_mocked_physical_attribute_trigger = no
+}
+
+# 原版用途：offer_concubine（送礼/索取侧室）交互与朝贡候选
+# scope = 侧室候选人，$GIVER$ = 送礼方，$CHARACTER$ = 收礼的未来的夫主
+# 注意：限制只看「候选人 × 收礼方」，与送礼方是谁无关
+can_be_offered_as_concubine_to_character_trigger = {
+	# 1. 纸片人纳妾检查（候选人 × 收礼的统治者）/ Waifu concubinage check
+	waifu_concubine_owner_check_trigger = { CHARACTER = $CHARACTER$ }
+
+	# ── 以下为原版内容 / Vanilla below ──
+	is_available_quick = {
+		adult = yes
+		ruler = no
+		advanced_ruler = no
+	}
+	trigger_if = {
+		limit = {
+			NOT = { is_imprisoned_by = $GIVER$ }
+		}
+		is_married = no
+		is_betrothed = no
+		is_diarch = no
+		OR = {
+			is_concubine = no
+			is_concubine_of = $GIVER$
+		}
+		number_of_concubines = 0
+	}
+	trigger_if = {
+		limit = {
+			is_imprisoned_by = $GIVER$
+			is_married = yes
+		}
+		NOR = {
+			is_spouse_of = $CHARACTER$
+			is_spouse_of = $GIVER$
+		}
+	}
+	NOR = {
+		is_concubine_of = $CHARACTER$
+		has_character_flag = has_been_offered_as_concubine
+	}
+	NOT = {
+		is_theocratic_lessee = yes
+	}
+	could_marry_character_trigger = { CHARACTER = $CHARACTER$ } #Gender, recent divorce, allowed to marry, no illegal incest etc.
+}
+
+# 原版用途：make_concubine / find_concubine / ai_make_concubine 交互的最终判定
+# scope:recipient = 侧室候选人，scope:puppet_or_actor = 纳妾的夫主
+# ai_make_concubine（AI 自动纳侧室）唯一走的就是这个触发器
+make_concubine_is_valid_trigger = {
+	# 1. 纸片人纳妾检查 / Waifu concubinage check
+	trigger_if = {
+		limit = {
+			exists = global_var:anime_core_loaded
+			has_game_rule = waifu_marriage_settings_enabled
+			OR = {
+				scope:puppet_or_actor = { waifu_portrait_trigger = yes }
+				scope:recipient = { waifu_portrait_trigger = yes }
+			}
+		}
+		custom_tooltip = {
+			text = waifu_must_concubine_waifu
+			AND = {
+				scope:puppet_or_actor = { waifu_portrait_trigger = yes }
+				scope:recipient = { waifu_portrait_trigger = yes }
+			}
+		}
+	}
+
+	# ── 以下为原版内容 / Vanilla below ──
+	custom_description = {
+		text = take_concubine_allowed_more
+		object = scope:recipient
+		scope:puppet_or_actor = {
+			allowed_more_concubines = yes
+		}
+	}
+	scope:recipient = {
+		custom_tooltip = {
+			text = take_concubine_ex_spouse
+			NOT = {
+				has_opinion_modifier = {
+					modifier = divorced_me_opinion
+					target = scope:puppet_or_actor
+				}
+			}
+		}
+		OR = {
+			AND = {
+				is_imprisoned_by = scope:puppet_or_actor
+				is_married = yes
+			}
+			is_married = no
+		}
+		is_hostage = no
+	}
+}

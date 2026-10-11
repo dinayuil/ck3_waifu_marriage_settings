@@ -1,0 +1,75 @@
+# 纸片人婚姻保底钩子 / Waifu Marriage Guard Hooks
+#
+# 前置禁用（联姻交互覆盖 + 纳妾触发器覆盖）之外的兜底：
+#   on_marriage    — 混合婚姻刚落地即解除（对应原版事件用 marry/marry_matrilineal
+#                    效果直接成婚的路径，如异国王子求亲、说媒、农妇私通等；
+#                    这些路径不经过任何交互判定，无法前置拦截）
+#   on_concubinage — 混合侧室刚落地即移除（对应未知/第三方 mod 路径；
+#                    正常情况下已被纳妾触发器覆盖拦下，不会走到这里）
+#
+# 语义：
+#   恰好一方是纸片人（纸片人 × 非纸片人）→ 立即解除
+#   双方都是纸片人 → 不做任何处理（同性纸片人婚姻/侧室因此完全不受影响）
+#   双方都不是纸片人 → 不做任何处理
+#
+# 钩子按事件触发，无任何周期扫描；on_actions 注册为追加式，不覆盖原版内容。
+# 建议挂在本文件的结构上追加，不要改写原版 on_marriage 的 effect。
+#
+# 注意：原版 on_marriage 标注「Will not fire from historical marriages」，
+# 游戏开局自带的历史婚姻不会触发本钩子。
+#
+# 解除动作用原版效果：
+#   divorce = scope:spouse        （解除婚姻，带有原版离婚提示）
+#   remove_concubine = scope:concubine（移除侧室，无额外好感惩罚）
+
+on_marriage = {
+	on_actions = { waifu_marriage_guard_marriage }
+}
+
+waifu_marriage_guard_marriage = {
+	effect = {
+		if = {
+			limit = {
+				exists = global_var:anime_core_loaded
+				has_game_rule = waifu_marriage_settings_enabled
+				OR = {
+					AND = {
+						root = { waifu_portrait_trigger = yes }
+						scope:spouse = { waifu_portrait_trigger = no }
+					}
+					AND = {
+						root = { waifu_portrait_trigger = no }
+						scope:spouse = { waifu_portrait_trigger = yes }
+					}
+				}
+			}
+			root = { divorce = scope:spouse }
+		}
+	}
+}
+
+on_concubinage = {
+	on_actions = { waifu_marriage_guard_concubinage }
+}
+
+waifu_marriage_guard_concubinage = {
+	effect = {
+		if = {
+			limit = {
+				exists = global_var:anime_core_loaded
+				has_game_rule = waifu_marriage_settings_enabled
+				OR = {
+					AND = {
+						root = { waifu_portrait_trigger = yes }
+						scope:concubine = { waifu_portrait_trigger = no }
+					}
+					AND = {
+						root = { waifu_portrait_trigger = no }
+						scope:concubine = { waifu_portrait_trigger = yes }
+					}
+				}
+			}
+			root = { remove_concubine = scope:concubine }
+		}
+	}
+}

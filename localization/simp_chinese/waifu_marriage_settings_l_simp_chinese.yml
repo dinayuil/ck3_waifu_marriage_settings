@@ -1,6 +1,6 @@
 ﻿l_simp_chinese:
  rule_waifu_marriage_settings:0 "纸片人婚姻设置"
- rule_waifu_marriage_settings_desc:0 "开启后，满足 waifu_portrait_trigger 的纸片人角色只能与同为纸片人的角色结婚或订婚。需要前置模组：二向箔核心库。"
+ rule_waifu_marriage_settings_desc:0 "开启后，满足 waifu_portrait_trigger 的纸片人角色只能与同为纸片人的角色结婚、订婚，且夫主与侧室关系只能建立在纸片人之间：纸片人不能成为非纸片人的侧室，也不能收非纸片人为侧室（含 AI 纳妾、送礼与朝贡索取）。同性侧室不受性别限制。需要前置模组：二向箔核心库。"
  setting_waifu_marriage_settings_enabled:0 "启用"
  setting_waifu_marriage_settings_enabled_desc:0 "纸片人只能与纸片人结婚（默认）"
  setting_waifu_marriage_settings_disabled:0 "禁用"
@@ -14,6 +14,8 @@
  setting_waifu_same_sex_marriage_disabled_desc:0 "关闭同性婚姻，纸片人也需遵循宗教性别限制"
 
  waifu_must_marry_waifu:0 "[SUBJECT.GetFirstName]是纸片人，只能与纸片人结婚"
+
+ waifu_must_concubine_waifu:0 "纸片人：夫主或侧室只要有一方是纸片人，另一方也必须是纸片人（同性侧室不受性别限制）"
 
  rule_waifu_call_exemption:0 "纸片人盟约拒绝豁免"
  rule_waifu_call_exemption_desc:0 "开启后，拒绝纸片人盟友的参战召唤不会扣除名声，也不会产生负面好感修正。"

@@ -1,6 +1,6 @@
 ﻿l_english:
  rule_waifu_marriage_settings:0 "Waifu Marriage Settings"
- rule_waifu_marriage_settings_desc:0 "When enabled, characters satisfying waifu_portrait_trigger can only marry or betroth other 2D characters. Requires: Anime Core Lib."
+ rule_waifu_marriage_settings_desc:0 "When enabled, characters satisfying waifu_portrait_trigger can only marry or betroth other 2D characters, and concubinage can only be formed between 2D characters: a waifu can neither be taken as a concubine by a non-waifu nor take a non-waifu as a concubine (including AI concubinage, concubine gifts and tribute demands). Same-sex concubinage is not gender-restricted. Requires: Anime Core Lib."
  setting_waifu_marriage_settings_enabled:0 "Enabled"
  setting_waifu_marriage_settings_enabled_desc:0 "2D characters can only marry 2D characters (default)"
  setting_waifu_marriage_settings_disabled:0 "Disabled"
@@ -14,6 +14,8 @@
  setting_waifu_same_sex_marriage_disabled_desc:0 "Waifus still follow faith gender restrictions"
 
  waifu_must_marry_waifu:0 "[SUBJECT.GetFirstName] is a 2D character and can only marry another 2D character"
+
+ waifu_must_concubine_waifu:0 "Waifu concubinage: if either the concubinist or the concubine is a 2D character, the other must also be a 2D character (same-sex concubinage is not gender-restricted)"
 
  rule_waifu_call_exemption:0 "Waifu Alliance Call Exemption"
  rule_waifu_call_exemption_desc:0 "When enabled, refusing a 2D ally's call to war incurs no prestige loss or opinion penalty."
