@@ -59,3 +59,10 @@
 
  to_other_shiyue_interaction:0 "向宫廷内的其他纸片人 ([SCOPE.ScriptValue('to_other_shiyue_interaction_number')]) 发出集体誓约的邀约"
  to_other_shiyue_interaction_tooltip:0 "向宫廷内的其他纸片人发出集体[shiyue|E]的邀约，以同她们缔结誓约"
+
+ rule_waifu_ai_same_sex_marriage:0 "纸片人 AI 同性婚配"
+ rule_waifu_ai_same_sex_marriage_desc:0 "#high 原版的 AI 求婚是在代码内评估的：同性候选默认不存在，因此即使开启了「纸片人同性婚姻」，AI 纸片人也永远不会主动向同性纸片人求婚（这正是 AI 会自动纳妾、却从不主动结婚的原因）。#!\n\n开启本规则后，AI 纸片人统治者会周期性（公爵级以上每年一次）在可婚配的同性 AI 纸片人（廷臣、宾客、封臣、领主、邻国统治者）中挑选对象，直接缔结婚姻；好感与吸引越高越容易配对。不会触碰玩家控制的角色：玩家的廷臣、宾客与自身都不会被撮合。\n\n#weak 默认启用。需要「纸片人同性婚姻」规则同时开启，且共需前置模组：二向箔核心库。#!"
+ setting_waifu_ai_same_sex_marriage_enabled:0 "启用"
+ setting_waifu_ai_same_sex_marriage_enabled_desc:0 "AI 主动撮合同性纸片人婚姻（默认）"
+ setting_waifu_ai_same_sex_marriage_disabled:0 "禁用"
+ setting_waifu_ai_same_sex_marriage_disabled_desc:0 "AI 纸片人只按原版逻辑行动，不会主动求婚"

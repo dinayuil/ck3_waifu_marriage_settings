@@ -1,0 +1,187 @@
+# 纸片人 AI 自动同性婚配 / AI Waifu Auto Same-Sex Marriage
+#
+# 背景：原版 AI 求婚不走交互候选列表，而是在代码内评估
+# （00_marriage_interactions.txt 开头的 SPECIAL NOTE："calculated specifically in code"），
+# 同性候选池只有「游戏规则 accepted_same_sex_marriage + 信仰 rite 参数 homosexuality_accepted」
+# 成立时才会生成。因此即使开启了「纸片人同性婚姻」，AI 纸片人也永远不会主动向同性纸片人求婚。
+#
+# 本交互参照原版 ai_make_concubine_interaction 的 AI 脉冲机制：
+# AI 纸片人统治者周期性扫描候选（廷臣/宾客/封臣/同僚封臣/领主/邻国统治者），
+# 在同性别、可婚配的 AI 纸片人中直接用 marry 效果成婚，完全绕开代码内的求婚链。
+#
+# 保护边界：
+#   - actor / recipient 均限定 is_ai = yes，玩家角色不受影响
+#   - recipient 是玩家廷臣（court_owner 为玩家）或玩家宾客时不参与撮合，
+#     玩家领地内的纸片人由玩家自己安排
+#   - 复用本 mod 的 waifu_same_sex_can_marry_trigger 做最终婚配判定，
+#     因此受「纸片人同性婚姻」「纸片人婚姻设置」两条既有规则的联动约束
+#   - 兜底钩子（on_marriage 保底解散）对「双方都是纸片人」不做任何处理，
+#     所以这里直接 marry 成婚的同性纸片人婚姻不会被拆散
+#
+# 前置模组：二向箔核心库（waifu_portrait_trigger / global_var:anime_core_loaded）
+# 游戏规则：waifu_ai_same_sex_marriage（默认启用）
+
+ai_waifu_marry_interaction = {
+	hidden = yes
+
+	# 候选来源：自己宫廷的廷臣、宾客、直属封臣、同僚封臣、领主、邻国统治者
+	ai_targets = {
+		ai_recipients = courtiers
+		max = 8
+	}
+	ai_targets = {
+		ai_recipients = guests
+	}
+	ai_targets = {
+		ai_recipients = vassals
+	}
+	ai_targets = {
+		ai_recipients = peer_vassals
+	}
+	ai_targets = {
+		ai_recipients = liege
+	}
+	ai_targets = {
+		ai_recipients = neighboring_rulers
+		max = 6
+	}
+	ai_target_quick_trigger = {
+		adult = yes
+	}
+
+	ai_frequency_by_tier = {
+		barony = 0
+		county = 60
+		duchy = 12
+		kingdom = 12
+		empire = 12
+		hegemony = 12
+	}
+
+	# 发起方：AI 纸片人统治者本人
+	is_available = {
+		is_ai = yes
+		is_ruler = yes
+		is_playable_character = yes
+		is_adult = yes
+		is_imprisoned = no
+		is_incapable = no
+		exists = global_var:anime_core_loaded
+		has_game_rule = waifu_same_sex_marriage_enabled
+		has_game_rule = waifu_ai_same_sex_marriage_enabled
+		waifu_portrait_trigger = yes
+	}
+
+	is_valid_showing_failures_only = {
+		# ⚠️ 本块内 current scope 为 none（原版同款交互的 is_valid 全部用 scope: 显式引用，
+		#    裸触发器会报 "Wrong scope for trigger: none, expected character" 并恒为假）
+		#    Current scope is NONE here (vanilla is_valid uses scope: only)!
+
+		exists = global_var:anime_core_loaded
+		has_game_rule = waifu_same_sex_marriage_enabled
+		has_game_rule = waifu_ai_same_sex_marriage_enabled
+
+		scope:recipient = {
+			is_ai = yes
+			waifu_portrait_trigger = yes
+			sex_same_as = scope:actor
+			# 玩家廷臣 / 玩家宾客不参与：玩家领地内的纸片人交由玩家自己安排
+			NOR = {
+				is_pool_guest = yes
+				AND = {
+					is_courtier = yes
+					court_owner = { is_ai = no }
+				}
+			}
+		}
+
+		# ── 婚配判定（复用同性纸片人专用触发器，含近亲 / 近期离婚 / 侧室检查）──
+		scope:actor = {
+			waifu_same_sex_can_marry_trigger = { CHARACTER = scope:recipient }
+
+			# ── AI 敌意信仰屏蔽（仿原版 arrange_marriage_interaction 的 AI 检查）──
+			trigger_if = {
+				limit = {
+					NOT = { has_trait = cynical }
+				}
+				faith = {
+					faith_hostility_level = {
+						target = scope:recipient.faith
+						value < faith_hostility_prevents_marriage_level
+					}
+				}
+			}
+		}
+	}
+
+	auto_accept = yes
+
+	ai_will_do = {
+		base = 0
+
+		# ⚠️ ai_will_do 的 current scope 同样为 none，角色触发器一律挂到 scope:actor 下
+
+		# 兜底规则闸门（is_valid 已过滤，这里保证权重也为 0）
+		modifier = {
+			add = 100
+			exists = global_var:anime_core_loaded
+			has_game_rule = waifu_same_sex_marriage_enabled
+			has_game_rule = waifu_ai_same_sex_marriage_enabled
+			scope:actor = {
+				waifu_portrait_trigger = yes
+			}
+			scope:recipient = {
+				is_ai = yes
+				waifu_portrait_trigger = yes
+				sex_same_as = scope:actor
+			}
+		}
+
+		modifier = { # 有情人终成眷属
+			add = 100
+			scope:actor = {
+				has_relation_lover = scope:recipient
+			}
+		}
+
+		modifier = { # 互相吸引优先，同原版 ai_make_concubine 的 attraction 逻辑
+			add = 50
+			scope:actor = {
+				is_attracted_to_gender_of = scope:recipient
+			}
+			scope:recipient = {
+				is_attracted_to_gender_of = scope:actor
+			}
+		}
+
+		modifier = { # 同信仰加分
+			add = 25
+			scope:actor.faith = scope:recipient.faith
+		}
+
+		# 好感越高权重越大（分档实现，避免依赖动态 opinion 值）
+		modifier = {
+			add = 10
+			scope:actor = {
+				opinion = {
+					target = scope:recipient
+					value > 0
+				}
+			}
+		}
+		modifier = {
+			add = 20
+			scope:actor = {
+				opinion = {
+					target = scope:recipient
+					value > 40
+				}
+			}
+		}
+	}
+
+	on_accept = {
+		debug_log = "waifu_ai_marry (interaction): [ROOT.GetFirstName] marries [Scope('recipient').GetFirstName]"
+		scope:actor = { marry = scope:recipient }
+	}
+}

@@ -108,3 +108,25 @@ waifu_call_to_war = {
 	waifu_call_to_war_reverse_only = { }   # 仅婚舰召唤玩家 / Waifu calls player only
 	waifu_call_to_war_disabled = { }       # 关闭 / Disabled
 }
+
+# 控制「纸片人 AI 同性婚配」：
+# 原版 AI 求婚在代码内评估，同性候选池依赖原版规则 + 信仰 rite 参数，默认不存在；
+# 因此即使开启「纸片人同性婚姻」，AI 纸片人也不会主动向同性纸片人求婚。
+# 开启后，AI 纸片人统治者会周期性在可婚配的同性 AI 纸片人中挑选对象直接成婚
+# （隐藏 AI 交互 ai_waifu_marry_interaction，仿原版 ai_make_concubine_interaction）。
+# Controls "AI waifu same-sex auto-marriage": vanilla AI proposals are computed in code
+# and only include same-sex candidates when the vanilla rule + rite parameter allow; so
+# AI waifus never propose to same-sex waifus even with this mod's same-sex rule on.
+# When enabled, AI waifu rulers periodically pick an eligible same-sex AI waifu and
+# marry directly via a hidden interaction (modeled on ai_make_concubine_interaction).
+#
+# 不会碰玩家控制的角色：不撮合玩家的廷臣、宾客，也不撮合玩家自己。
+# Never touches player-controlled characters (no player courtiers/guests, no player rulers).
+waifu_ai_same_sex_marriage = {
+	categories = {
+		waifu
+	}
+	default = waifu_ai_same_sex_marriage_enabled
+	waifu_ai_same_sex_marriage_enabled = { }   # 默认启用 / Enabled by default
+	waifu_ai_same_sex_marriage_disabled = { }  # 可关闭 / Can be disabled
+}

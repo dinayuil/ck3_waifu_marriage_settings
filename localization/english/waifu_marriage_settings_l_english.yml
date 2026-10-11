@@ -59,3 +59,10 @@
 
  to_other_shiyue_interaction:0 "Extend a collective oath invitation to other 2D characters ([SCOPE.ScriptValue('to_other_shiyue_interaction_number')])"
  to_other_shiyue_interaction_tooltip:0 "Extend a collective [shiyue|E] oath invitation to other 2D characters to bind them"
+
+ rule_waifu_ai_same_sex_marriage:0 "AI Waifu Same-Sex Marriage"
+ rule_waifu_ai_same_sex_marriage_desc:0 "#high Vanilla AI marriage proposals are computed in code, where same-sex candidates simply don't exist by default — which is why AI waifus take concubines automatically but never proactively propose to other waifus.#!\n\nWhen enabled, AI waifu rulers periodically (once a year at duke tier and above) pick an eligible same-sex AI waifu among courtiers, guests, vassals, liege and neighboring rulers and marry her directly, favoring attraction, lovers and opinion. Player-controlled characters are never touched: no player courtiers, guests or rulers.\n\n#weak Enabled by default. Requires the Waifu Same-Sex Marriage rule and Anime Core Lib.#!"
+ setting_waifu_ai_same_sex_marriage_enabled:0 "Enabled"
+ setting_waifu_ai_same_sex_marriage_enabled_desc:0 "AI proactively matches same-sex waifu marriages (default)"
+ setting_waifu_ai_same_sex_marriage_disabled:0 "Disabled"
+ setting_waifu_ai_same_sex_marriage_disabled_desc:0 "AI waifus follow vanilla behavior and never propose"

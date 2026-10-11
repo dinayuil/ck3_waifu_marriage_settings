@@ -22,6 +22,8 @@ CK3 mod，为纸片人角色定制婚姻行为，并兼容婚舰通用库的誓�
 
 **AI 接受度豁免**：规则开启且双方都是纸片人时，同性婚配不再被 AI 以“生育顾虑”（-200，仅统治者本人/首要继承人触发）和“高龄新娘按年龄逐岁扣分”两类生育相关负评估压低接受度——同性纸片人夫妻的成婚概率与异性同权重。规则关闭或涉及非纸片人时，原版权重不变。
 
+**AI 自动同性婚配（游戏规则 `waifu_ai_same_sex_marriage`，默认开启）**：原版的 AI 求婚**在代码内评估**（`00_marriage_interactions.txt` 开头的 SPECIAL NOTE），同性候选池只有「游戏规则 `accepted_same_sex_marriage` + 信仰 rite 参数 `homosexuality_accepted`」成立时才会生成——触发器和权重表覆盖都够不到那一层。因此即使开启同性婚姻，AI 纸片人也“会自动纳妾、却从不主动结婚”。本 mod 仿照原版 `ai_make_concubine_interaction` 新增隐藏 AI 交互 `ai_waifu_marry_interaction`：AI 纸片人统治者周期性（公爵级以上每年一次，伯爵级每五年一次）在可婚配的同性 AI 纸片人（自己廷臣、宾客、封臣、同僚封臣、领主、邻国统治者）中挑选对象，用 `marry` 效果直接成婚；好感、吸引、恋人关系越高权重越大。**不触碰玩家控制的角色**：玩家自身的统治者不会被撮合，玩家的廷臣与宾客也不会被其他 AI 抢走；双方都能结婚（`can_marry`）且都会复用同性纸片人专用触发器（近亲、近期离婚、侧室检查照常）。需要「纸片人同性婚姻」规则同时开启。
+
 > 兜底机制：原版少数事件（异国王子求亲、说媒、私通等）绕过交互判定直接结婚，这类婚姻在**落地的瞬间**即被 `on_marriage` 钩子解除；同理还有一条 `on_concubinage` 兜底钩子，防止未来未知路径产生混合侧室。双方都是纸片人时该钩子不做任何处理。
 
 ### 3. 誓约关系继承（需要婚舰通用库）
@@ -117,6 +119,7 @@ CK3 mod，为纸片人角色定制婚姻行为，并兼容婚舰通用库的誓�
 common/
   game_rules/              游戏规则定义
   character_interactions/  “召唤婚舰参战”交互（新增，不覆盖任何原版交互）
+                           + 纸片人 AI 自动同性婚配交互（新增，隐藏、AI 脉冲式）
                            + 覆盖 shiyue_three_party_interaction（婚舰通用库顶部圆圈誓约交互，1.20 起替代旧 hm_set_second_oath_interaction）
   scripted_modifiers/      覆盖 marriage_ai_accept_fertility_modifier（纸片人同性婚配的 AI 接受度豁免，新增）
   scripted_triggers/       覆盖婚姻相关触发器（同性婚姻判定、可誓约范围）+ 召唤方向判定
@@ -127,8 +130,8 @@ common/
   decisions/               覆盖集体誓约决策（遍历玩家领地内的纸片人）
   important_actions/       覆盖“誓约一位新的{}”顶部提醒；新增“召唤婚舰”顶部提醒
   on_action/               玩家死亡时的誓约继承钩子，以及婚舰好感维护钩子
-                           + 封地羁绊（on_title_gain）与军团述任法（on_vassal_gained / yearly_playable_pulse）钩子（新增）
-                           + 混合婚姻/侧室保底解散钩子（on_marriage / on_concubinage 追加式，新增）
+                                   + 封地羁绊（on_title_gain）与军团述任法（on_vassal_gained / yearly_playable_pulse）钩子（新增）
+                                   + 混合婚姻/侧室保底解散钩子（on_marriage / on_concubinage 追加式，新增）
 events/
   waifu_call_to_arms_events.txt   覆盖 call_ally.0101，实现拒绝参战豁免
 localization/
@@ -144,6 +147,7 @@ localization/
 - 新增 `on_marriage` / `on_concubinage` 兜底钩子：原版少数事件用 `marry` / `marry_matrilineal` 效果**直接成婚**（异国王子求亲 court.0108、court_yearly 说媒、diplomacy_family 恋人成婚、农妇私通等），完全绕过交互判定，无法前置拦截；这些婚姻在落地瞬间被解除混合组合（`divorce` / `remove_concubine`），双方都是纸片人时不做任何处理。钩子按事件触发、无周期扫描，on_actions 注册为追加式，与原版及其他 mod 共存
 - 覆盖 `marriage_ai_accept_fertility_modifier`（scripted_modifier，联姻/嫁出两个交互的 `ai_accept` 共用）：为“纸片人同性婚姻”规则开启且双方同性的纸片人组合去除两类生育相关负评估——同性婚姻生育顾虑 -200 与女性新娘按年龄逐岁扣分（`MARRY_AGE` 两处）；用 NAND 做“全部成立才豁免”，规则关闭/非纸片人/异性组合时原版权重不变（异性高龄新娘照常扣分）
 - 新增 `waifu_same_sex_can_marry_trigger` / `waifu_same_sex_could_marry_trigger`：专供同性纸片人婚姻使用的触发器
+- 新增 `ai_waifu_marry_interaction`（character_interactions，隐藏 AI 交互）：AI 纸片人自动同性婚配。候选来源为 `courtiers` / `guests` / `vassals` / `peer_vassals` / `liege` / `neighboring_rulers`，`ai_frequency_by_tier` 伯爵 60 个月、公爵以上 12 个月（与原版 `ai_make_concubine_interaction` 同款脉冲，含 1.20 必填的 `hegemony` 档）；`auto_accept = yes` 后在 `on_accept` 里直接 `marry = scope:recipient` 成婚。**注意脚本作用域**：`is_valid_showing_failures_only` / `ai_will_do` 的 current scope 是 none（空），角色触发器必须显式挂到 `scope:actor` / `scope:recipient` 下（裸触发器会报 "Wrong scope for trigger: none" 并恒为假）；`is_available` 的 current scope 才是 actor。判定复用同性纸片人专用的 `waifu_same_sex_can_marry_trigger`；另加 AI 敌意信仰屏蔽（非「愤世嫉俗」的 AI 不与 hostile 以上信仰通婚）。受 `waifu_ai_same_sex_marriage` 规则（默认开启）控制，并联动 `waifu_same_sex_marriage_enabled`；玩家自身、玩家廷臣（`court_owner` 为玩家）、玩家宾客（`is_pool_guest`）一律不参与撮合。**验证方法**：用 debug 模式启动游戏（成婚双方均为 AI 时不发任何通知/吐司），快进 1–2 个游戏年后在 `Documents/Paradox Interactive/Crusader Kings III/logs/debug.log` 内搜索打点 `waifu_ai_marry`（成婚时输出 `[名字A] marries [名字B]`）
 - 新增 `on_death` 钩子：转移誓约关系及纪念章特质
 - 覆盖 `call_ally.0101` 事件：拒绝纸片人参战召唤后，撤销名声损失和好感修正。判定只看「召唤者是纸片人 + 规则开启」，**不区分被召唤者是玩家还是 AI**（AI 之间同样豁免）
 - 覆盖 `can_be_oath_by_ACTOR_shown`：拓宽可誓约范围（含封臣、自为主人的纸片人）
@@ -171,6 +175,7 @@ localization/
 - **已适配 CK3 1.20.0 "Crozier"（By God Alone）**：1.20 将婚姻宗教判定改为 rite 体系（`faith_allows_marriage_consanguinity_trigger` 已移除，原版改用 `rite_allows_marriage_consanguinity_trigger`），本 mod 同步了相关自行实现触发器；婚舰通用库 1.20 更新后政体旗标拼写为 `government_uses_gangqu_bureaucracy`、誓约交互为 `shiyue_three_party_interaction`，均已同步。前置库（二向箔核心库 / 婚舰通用库 / 幻萌入侵）本身已适配 1.20，请保持其为最新版
 - 不修改原版婚姻互动本体，兼容性较好
 - **「召唤婚舰参战」是全新交互（`waifu_call_to_war_interaction`），不覆盖 `call_ally_interaction` / `call_house_member_to_war_interaction` / `call_dynasty_member_to_war_interaction` 中的任何一个，也复用了原版 UI，与其他 mod 冲突风险极低**
+- 「纸片人 AI 同性婚配」同样是**全新交互**（`ai_waifu_marry_interaction`，隐藏、仅 AI 使用），零覆盖、零冲突；被该交互撮合的婚姻完全落在「双方都是纸片人」的范围，因此原版/其他 mod 的婚姻事件链不会对其误判拆解
 - 若其他 mod 也覆盖 `marriage_interaction_valid_target_trigger`、`allowed_to_marry_same_sex_trigger`、5 个纳妾触发器（`can_take_as_concubine_character_trigger` / `can_become_concubine_of_character_trigger` / `can_become_concubine_of_character_valid_trigger` / `can_be_offered_as_concubine_to_character_trigger` / `make_concubine_is_valid_trigger`）或 `marriage_ai_accept_fertility_modifier`，需手动合并
 - `on_marriage` / `on_concubinage` 保底钩子是追加式注册，与原版及其他 mod 的已婚角色挂钩可以共存
 - 后果说明：被兜底钩子解除的混合婚姻走原版 `divorce` 效果，可能短暂产生婚姻相关副作用（记忆、好感修正）后立即清除，属预期行为
