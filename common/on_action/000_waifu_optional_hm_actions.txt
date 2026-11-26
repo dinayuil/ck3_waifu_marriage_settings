@@ -1,0 +1,3 @@
+﻿# 幻萌入侵角色包启用时为这两个钩子提供效果。
+wsg_on_collective_oath_enqueue = {}
+tidu_ring_on_set_hunjian = {}

@@ -1,0 +1,2 @@
+﻿# 幻萌入侵扩展提供实际契约效果。只加载必需前置时保留空定义。
+copy_tuixiu_special_contract_effect = {}

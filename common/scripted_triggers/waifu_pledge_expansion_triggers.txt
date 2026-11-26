@@ -14,6 +14,7 @@
 # 这里在原有“廷臣/宾客/封臣”基础上追加：只要满足 can_be_oath_by_ACTOR
 # （好感≥80 或 符合特定舰种资质）且未被他人誓约，即可被玩家誓约。
 # 这样封臣、以及“自己也是主人（有自己的婚舰）”的纸片人也能被誓约。
+# 已誓约判定沿用通用库的 NOR：oathed 特质 或 已经存在 shiyuezhe 关系。
 
 can_be_oath_by_ACTOR_shown = {
 	hunjian_enough_age = yes
@@ -24,7 +25,10 @@ can_be_oath_by_ACTOR_shown = {
 		# 新增：好感达到 / 特定舰种符合即可，不再受主从关系限制
 		can_be_oath_by_ACTOR = { ACTOR = $ACTOR$ }
 	}
-	NOT = { has_trait_with_flag = oathed }
+	NOR = {
+		has_trait_with_flag = oathed
+		any_relation = { type = shiyuezhe }
+	}
 }
 
 # “其他/杂项”可誓约纸片人：满足 waifu_portrait_trigger，但不属于集体誓约那 6 个特定类型。

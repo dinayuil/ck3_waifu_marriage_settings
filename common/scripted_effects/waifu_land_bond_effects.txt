@@ -25,14 +25,14 @@ waifu_land_bond_auto_oath_effect = {
 	if = {
 		limit = {
 			exists = scope:waifu_land_bond_master
-			exists = scope:waifu_land_bond_target
-			# 已经誓约过就不再重复 / don't bind twice
-			NOT = {
-				scope:waifu_land_bond_master = {
-					has_relation_hunjian = scope:waifu_land_bond_target
+			scope:waifu_land_bond_target ?= {
+				NOR = {
+					has_trait_with_flag = oathed
+					any_relation = { type = shiyuezhe }
 				}
 			}
 		}
+		scope:waifu_land_bond_target = { save_scope_as = recipient }
 		scope:waifu_land_bond_master = {
 			set_relation_hunjian = scope:waifu_land_bond_target
 			trigger_event = {
@@ -60,21 +60,25 @@ waifu_land_bond_auto_oath_effect = {
 # 调用方必须先通过 waifu_vice_right_target_trigger 判断（头衔等级 / 政体 / 是否处理过）。
 # The caller must have passed waifu_vice_right_target_trigger first.
 #
-# add_character_flag：打上「已处理」标记，本 mod 之后不再自动修改该角色的契约，
-# 以免覆盖玩家手动关掉的选择。
-# The flag makes the automation one-shot so it never fights a manual toggle.
+# 幻萌入侵扩展的契约继承效果按角色变量启用军团述任法。
+# 等原模组处理完退任交接的临时契约变量，再提交自动变更。
 # ──────────────────────────────────────────────────────────────────────────────
 waifu_land_bond_apply_vice_right_effect = {
-	add_character_flag = waifu_vice_right_applied
-
 	if = {
 		limit = {
 			vassal_contract_has_modifiable_obligations = yes
-			NOT = { vassal_contract_has_flag = hm_admin_governor_succession_right }
+			NOR = {
+				has_variable = special_police_port
+				has_variable = special_misit_port
+				has_variable = hm_admin_governor_succession_right
+			}
 		}
-		vassal_contract_set_obligation_level = {
-			type = hm_admin_governor_succession_right
-			level = 1
+		set_variable = {
+			name = hm_admin_governor_succession_right
+			value = 1
 		}
+		copy_tuixiu_special_contract_effect = yes
+		remove_variable = hm_admin_governor_succession_right
+		add_character_flag = waifu_vice_right_applied
 	}
 }

@@ -8,7 +8,7 @@ CK3 mod，为纸片人角色定制婚姻行为，并兼容婚舰通用库的誓�
 |------|------|
 | 二向箔核心库 / Anime Core Lib | ✅ 必须 |
 | 婚舰通用库 / Hunjian Common Lib | ✅ 必须 |
-| 幻萌入侵 mod（战舰少女相关扩展包） | ⬜ 可选（功能 10「军团述任法」需要） |
+| 幻萌入侵角色包与《一年战争异闻录》扩展 | ⬜ 可选（誓约纪念章需要角色包，「军团述任法」需要扩展） |
 
 ## 功能
 
@@ -27,10 +27,10 @@ CK3 mod，为纸片人角色定制婚姻行为，并兼容婚舰通用库的誓�
 > 兜底机制：原版少数事件（异国王子求亲、说媒、私通等）绕过交互判定直接结婚，这类婚姻在**落地的瞬间**即被 `on_marriage` 钩子解除；同理还有一条 `on_concubinage` 兜底钩子，防止未来未知路径产生混合侧室。双方都是纸片人时该钩子不做任何处理。
 
 ### 3. 誓约关系继承（需要婚舰通用库）
-玩家角色死亡、继承人接管后，**原有的所有誓约关系（hunjian/shiyuezhe）自动转移**给继承人。若同时使用 WSG 扩展包，继承人还会获得对应数量的**誓约纪念章（tidu_ring）**特质 XP。
+玩家角色死亡、继承人接管后，**原有的所有誓约关系（hunjian/shiyuezhe）自动转移**给继承人。启用幻萌入侵角色包时，继承人还会按接手的婚舰数量获得**誓约纪念章（tidu_ring）**特质 XP。
 
 ### 4. 拒绝纸片人参战召唤豁免（游戏规则，默认开启）
-当纸片人**通过原版召唤交互**（同盟召唤 `call_ally_interaction`、家族召唤、宗族召唤）发起战争并召唤别人参与时，**被召唤者拒绝不会受到任何惩罚**（无名声损失、无负面好感修正）。可在游戏规则中关闭。
+当纸片人通过原版的同盟、家族、宗族、宗教领袖或商人征召请求参战时，拒绝方免除该请求的**名声扣分和负面好感修正**。可在游戏规则中关闭。
 
 > 判定只看「召唤者是纸片人 + 规则开启」，**不区分被召唤者是玩家还是 AI**——AI 之间拒绝纸片人的召唤同样豁免。
 
@@ -84,7 +84,7 @@ CK3 mod，为纸片人角色定制婚姻行为，并兼容婚舰通用库的誓�
 
 生效条件：
 
-- 对方是纸片人（`waifu_portrait_trigger`），且**尚未与任何人缔结誓约**（`NOT = { has_trait_with_flag = oathed }
+- 对方是纸片人（`waifu_portrait_trigger`），且**尚未与任何人缔结誓约**（同时检查 `oathed` 特质旗标与 `shiyuezhe` 关系）
 - 对方处于**某位玩家的领地之内**（领主链上存在玩家）
 - 头衔等级 ≥ 伯爵（男爵领、非领地头衔不算「封地」）
 - **不检查年龄**：刻意跳过了婚舰通用库的 `hunjian_enough_age`，未成年人受封时也会被自动誓约
@@ -104,11 +104,11 @@ CK3 mod，为纸片人角色定制婚姻行为，并兼容婚舰通用库的誓�
 - **受游戏规则 `waifu_vice_right_auto` 控制，默认关闭**，需要在游戏规则里手动开启
 - **只作用于玩家的直属封臣**，AI 领地不会被改动
 - 头衔需达到**公爵及以上**——「军团述任法」这一契约项自身的显示条件就是 `primary_title.tier >= tier_duchy`（伯爵级对应的是「文武殊途」，不在此列）
-- 政体需属于港区系（`government_uses_gangqu_bureaucracy`，前置 mod 1.20 起的拼写）——只有港区系的封建契约组里才有这一项
+- 政体需属于港区系（由幻萌入侵扩展的 `is_hm_government` 判定）
 - 触发时机：领主**获得新封臣**时、直属封臣**获得头衔**时立即处理；另外每年对直属封臣扫一遍（`yearly_playable_pulse`），用于覆盖旧存档里已经存在的封臣
 - **每个角色只自动处理一次**（打上 `waifu_vice_right_applied` 旗标）。因此你若之后在封建契约界面**手动关掉**它，本 mod 不会再强行改回去
 
-> ⚠️ 该功能需要**幻萌入侵（HM Invasion）系列 mod**。未加载时，因为没有任何政体带 `government_uses_gangqu_bureaucracy` 旗标，条件不成立，本功能静默跳过（不会报错）。
+> 该功能随**幻萌入侵·一年战争异闻录**扩展启用。只加载必需库时，这项规则跳过契约变更。
 >
 > ⚠️ 「军团述任法」的「启用」档位自带 `subject_opinion = -5`，所以开启后该封臣对你的好感 **-5**。
 
@@ -118,9 +118,10 @@ CK3 mod，为纸片人角色定制婚姻行为，并兼容婚舰通用库的誓�
 ```
 common/
   game_rules/              游戏规则定义
-  character_interactions/  “召唤婚舰参战”交互（新增，不覆盖任何原版交互）
+  character_interactions/  “召唤婚舰参战”交互（新增）
                            + 纸片人 AI 自动同性婚配交互（新增，隐藏、AI 脉冲式）
                            + 覆盖 shiyue_three_party_interaction（婚舰通用库顶部圆圈誓约交互，1.20 起替代旧 hm_set_second_oath_interaction）
+                           + 家族、宗族和商人征召（在拒绝事件前标记只扣好感的情形）
   scripted_modifiers/      覆盖 marriage_ai_accept_fertility_modifier（纸片人同性婚配的 AI 接受度豁免，新增）
   scripted_triggers/       覆盖婚姻相关触发器（同性婚姻判定、可誓约范围）+ 召唤方向判定
                            + 封地羁绊 / 军团述任法的判定触发器（新增）
@@ -149,7 +150,7 @@ localization/
 - 新增 `waifu_same_sex_can_marry_trigger` / `waifu_same_sex_could_marry_trigger`：专供同性纸片人婚姻使用的触发器
 - 新增 `ai_waifu_marry_interaction`（character_interactions，隐藏 AI 交互）：AI 纸片人自动同性婚配。候选来源为 `courtiers` / `guests` / `vassals` / `peer_vassals` / `liege` / `neighboring_rulers`，`ai_frequency_by_tier` 伯爵 60 个月、公爵以上 12 个月（与原版 `ai_make_concubine_interaction` 同款脉冲，含 1.20 必填的 `hegemony` 档）；`auto_accept = yes` 后在 `on_accept` 里直接 `marry = scope:recipient` 成婚。**注意脚本作用域**：`is_valid_showing_failures_only` / `ai_will_do` 的 current scope 是 none（空），角色触发器必须显式挂到 `scope:actor` / `scope:recipient` 下（裸触发器会报 "Wrong scope for trigger: none" 并恒为假）；`is_available` 的 current scope 才是 actor。判定复用同性纸片人专用的 `waifu_same_sex_can_marry_trigger`；另加 AI 敌意信仰屏蔽（非「愤世嫉俗」的 AI 不与 hostile 以上信仰通婚）。受 `waifu_ai_same_sex_marriage` 规则（默认开启）控制，并联动 `waifu_same_sex_marriage_enabled`；玩家自身、玩家廷臣（`court_owner` 为玩家）、玩家宾客（`is_pool_guest`）一律不参与撮合。**验证方法**：用 debug 模式启动游戏（成婚双方均为 AI 时不发任何通知/吐司），快进 1–2 个游戏年后在 `Documents/Paradox Interactive/Crusader Kings III/logs/debug.log` 内搜索打点 `waifu_ai_marry`（成婚时输出 `[名字A] marries [名字B]`）
 - 新增 `on_death` 钩子：转移誓约关系及纪念章特质
-- 覆盖 `call_ally.0101` 事件：拒绝纸片人参战召唤后，撤销名声损失和好感修正。判定只看「召唤者是纸片人 + 规则开启」，**不区分被召唤者是玩家还是 AI**（AI 之间同样豁免）
+- 覆盖 `call_ally.0101` 事件，用 `id_override_priority` 指定覆盖顺序。家族、宗族和商人征召传入标记，只撤销本次攻防方向的好感修正。同盟和宗教领袖征召同时返还名声和适用的家族关系扣分。
 - 覆盖 `can_be_oath_by_ACTOR_shown`：拓宽可誓约范围（含封臣、自为主人的纸片人）
 - 覆盖 `action_send_shiyue`（Important Action）与 `shiyue_three_party_interaction`：顶部“誓约一位新的{}”圆圈提醒改为覆盖所有纸片人（含封臣、自为主人的），点击后列表也列出全部可誓约纸片人（需你的 mod 在婚舰通用库/HM/WSG 之后加载；不依赖 HM 也能用）。婚舰通用库 1.20 起用 `shiyue_three_party_interaction` 取代了旧的 `hm_set_second_oath_interaction`，本覆盖已同步新名
 - 覆盖 `to_*_shiyue_interaction_number` 与 `group_wedding_decision`：统计和集体誓约都改为遍历玩家领地内（廷臣/宾客+封臣）的纸片人
@@ -166,13 +167,13 @@ localization/
 - **特质归属已核对**：`on_set_relation_hunjian` 的 root 是**主人**、`scope:target` 是**被誓约的纸片人**。幻萌入侵角色包的 `tidu_ring_on_set_hunjian` 把**誓约纪念章 `tidu_ring`** 加在 root 上 → 归**主人**；`wsg_on_set_hunjian` 把**誓约之戒 `oath_ring`**（带 `oathed` 旗标）加在 `scope:target` 上 → 归**被誓约者**。本 mod 不直接操作这两个特质，一律交给 `on_set_relation_hunjian` 走原版链路，因此方向天然正确
 - 新增 `waifu_land_bond_target_trigger`：只要求「是纸片人」+「未被誓约」（`NOT = { has_trait_with_flag = oathed }`）。**刻意不检查年龄**（跳过婚舰通用库的 `hunjian_enough_age`）与**好感 / 舰种资质**（`can_be_oath_by_ACTOR`）——封地本身就是羁绊的由来
 - 新增 `waifu_land_bond_auto_oath_effect`：完整复刻婚舰通用库 `set_shiyue_interaction` 的收尾动作（`set_relation_hunjian` + `trigger_event = { on_action = on_set_relation_hunjian_explicit }`），并加了「已誓约则跳过」的守卫，保证不会重复缔结或重复弹提示
-- 新增 `waifu_vice_right_auto` 游戏规则（`default = waifu_vice_right_auto_disabled`，**默认关闭**）+ `waifu_vice_right_target_trigger` / `waifu_land_bond_apply_vice_right_effect`：自动为纸片人**直属封臣**把「军团述任法」（`hm_admin_governor_succession_right`）设为启用。判定里用 `government_has_flag = government_uses_gangqu_bureaucracy` 作为前置，未加载幻萌入侵时条件自然不成立，静默跳过而不会报错；设置前还会用 `vassal_contract_has_modifiable_obligations` 复核契约可改
+- `waifu_vice_right_auto` 游戏规则（**默认关闭**）在扩展提供 `is_hm_government` 和契约效果时启用「军团述任法」。设置前复核契约可改，并等待幻萌入侵处理完退任交接的临时契约变量。
 - 新增 `waifu_vice_right_applied` 角色旗标：让自动开启**只做一次**，之后玩家手动关掉不会被强行改回，避免自动化与玩家操作互相打架
 - 新增 `on_vassal_gained` / `yearly_playable_pulse` 钩子：前者让「新封臣」立刻生效，后者每年对直属封臣补漏一次（覆盖旧存档里已存在的封臣）。两者都以 `is_ai = no` 限定在玩家身上，AI 领地完全不动
 
 ## 兼容性
 
-- **已适配 CK3 1.20.0 "Crozier"（By God Alone）**：1.20 将婚姻宗教判定改为 rite 体系（`faith_allows_marriage_consanguinity_trigger` 已移除，原版改用 `rite_allows_marriage_consanguinity_trigger`），本 mod 同步了相关自行实现触发器；婚舰通用库 1.20 更新后政体旗标拼写为 `government_uses_gangqu_bureaucracy`、誓约交互为 `shiyue_three_party_interaction`，均已同步。前置库（二向箔核心库 / 婚舰通用库 / 幻萌入侵）本身已适配 1.20，请保持其为最新版
+- **支持 CK3 1.21（Florin）**。请使用支持 1.21 的二向箔核心库、婚舰通用库和可选幻萌入侵扩展。本版同步了原版 AI 婚姻评分与婚舰通用库的集体誓约流程。
 - 不修改原版婚姻互动本体，兼容性较好
 - **「召唤婚舰参战」是全新交互（`waifu_call_to_war_interaction`），不覆盖 `call_ally_interaction` / `call_house_member_to_war_interaction` / `call_dynasty_member_to_war_interaction` 中的任何一个，也复用了原版 UI，与其他 mod 冲突风险极低**
 - 「纸片人 AI 同性婚配」同样是**全新交互**（`ai_waifu_marry_interaction`，隐藏、仅 AI 使用），零覆盖、零冲突；被该交互撮合的婚姻完全落在「双方都是纸片人」的范围，因此原版/其他 mod 的婚姻事件链不会对其误判拆解
@@ -180,6 +181,6 @@ localization/
 - `on_marriage` / `on_concubinage` 保底钩子是追加式注册，与原版及其他 mod 的已婚角色挂钩可以共存
 - 后果说明：被兜底钩子解除的混合婚姻走原版 `divorce` 效果，可能短暂产生婚姻相关副作用（记忆、好感修正）后立即清除，属预期行为
 - 本 mod 文件名以 `w` 开头，字母序靠后，会覆盖同名触发器的其他定义（如 `free_marriage`）
-- 若启用「幻萌入侵」mod，请将本 mod 置于其**下方加载**，否则本 mod 对顶部圆圈/交互的覆盖无效（本 mod 不依赖幻萌入侵，未加载时其余功能照常）
+- 把本 mod 放在二向箔核心库、婚舰通用库和已启用的幻萌入侵 mod **下方加载**。若其他 mod 也重写家族、宗族或商人征召，需要合并它们的拒绝回调。
 - **功能 9 / 10 的钩子全部是「追加 `on_actions` 列表」**（`on_title_gain` / `on_vassal_gained` / `yearly_playable_pulse`），不覆盖任何 on_action 文件，因此与幻萌入侵及其他 mod 的同类钩子可以共存
 - 功能 9 只在**头衔易手的那一瞬间**判断一次，因此不会与其它 mod 的继承逻辑冲突；功能 10 只改封建契约的一个勾选项，且每个角色只自动改一次

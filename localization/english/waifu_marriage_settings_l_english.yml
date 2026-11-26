@@ -17,12 +17,12 @@
 
  waifu_must_concubine_waifu:0 "Waifu concubinage: if either the concubinist or the concubine is a 2D character, the other must also be a 2D character (same-sex concubinage is not gender-restricted)"
 
- rule_waifu_call_exemption:0 "Waifu Alliance Call Exemption"
- rule_waifu_call_exemption_desc:0 "When enabled, refusing a 2D ally's call to war incurs no prestige loss or opinion penalty."
+ rule_waifu_call_exemption:0 "Waifu Call to War Exemption"
+ rule_waifu_call_exemption_desc:0 "When enabled, the recipient is exempt from the fame loss and negative opinion modifier for refusing a 2D character's call to war."
  setting_waifu_call_exemption_enabled:0 "Enabled"
- setting_waifu_call_exemption_enabled_desc:0 "No penalty for refusing a waifu's call to war (default)"
+ setting_waifu_call_exemption_enabled_desc:0 "Waive fame and opinion penalties for refusing a waifu's call to war (default)"
  setting_waifu_call_exemption_disabled:0 "Disabled"
- setting_waifu_call_exemption_disabled_desc:0 "Normal penalties apply when refusing waifu ally's call"
+ setting_waifu_call_exemption_disabled_desc:0 "Normal penalties apply when refusing a waifu's call to war"
 
  rule_waifu_hunjian_sibling_opinion:0 "Waifu Sister-Arm Opinion"
  rule_waifu_hunjian_sibling_opinion_desc:0 "When enabled, a player's warship (hunjian) characters gain a large mutual opinion bonus, making them much less likely to harm each other."

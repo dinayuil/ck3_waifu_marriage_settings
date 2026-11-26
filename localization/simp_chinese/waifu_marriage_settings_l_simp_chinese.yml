@@ -17,10 +17,10 @@
 
  waifu_must_concubine_waifu:0 "纸片人：夫主或侧室只要有一方是纸片人，另一方也必须是纸片人（同性侧室不受性别限制）"
 
- rule_waifu_call_exemption:0 "纸片人盟约拒绝豁免"
- rule_waifu_call_exemption_desc:0 "开启后，拒绝纸片人盟友的参战召唤不会扣除名声，也不会产生负面好感修正。"
+ rule_waifu_call_exemption:0 "纸片人征召拒绝豁免"
+ rule_waifu_call_exemption_desc:0 "开启后，拒绝纸片人的参战征召时，免除该征召的名声扣分和负面好感修正。"
  setting_waifu_call_exemption_enabled:0 "启用"
- setting_waifu_call_exemption_enabled_desc:0 "拒绝纸片人召唤无惩罚（默认）"
+ setting_waifu_call_exemption_enabled_desc:0 "拒绝纸片人征召时免除名声和好感扣分（默认）"
  setting_waifu_call_exemption_disabled:0 "禁用"
  setting_waifu_call_exemption_disabled_desc:0 "拒绝纸片人召唤仍按正常规则受罚"
 

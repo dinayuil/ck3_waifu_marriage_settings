@@ -291,6 +291,7 @@ group_wedding_decision = { #集体誓约
 	cost = {
 		gold = {
 			value = 0
+			save_temporary_scope_as = actor
 			add = {
 				value = shiyue_cost_value_base
 				add = {
@@ -314,6 +315,7 @@ group_wedding_decision = { #集体誓约
 		if = {
 			limit = { scope:to_wsg_shiyue_interaction = yes }
 			hidden_effect = {
+				add_character_flag = wsg_collective_wedding
 				every_courtier_or_guest = {
 					limit = {
 						warshipgirl_trigger = yes
@@ -342,29 +344,30 @@ group_wedding_decision = { #集体誓约
 						set_relation_hunjian = prev
 					}
 				}
-			}
-			if = {
-				limit  = {
-					variable_list_size = {
-						name = mass_character_list
-						value >= 2
-					}
-				}
-				trigger_event = {
-					id = HM.1316
-					delayed = yes
-				}
-			}
-			else  = {
 				random_in_list = {
 					variable = mass_character_list
-					save_scope_as = recipient
+					limit = { waifu_has_loaded_cv_trigger = yes }
+					save_scope_as = asker
+					set_variable = { name = dialogue_index value = 98 }
+					root = { wsg_complete_dialogue_effect = yes }
+				}
+				trigger_event = { on_action = wsg_on_collective_oath_enqueue }
+				remove_character_flag = wsg_collective_wedding
+				if = {
+					limit = {
+						has_variable_list = mass_character_list
+						variable_list_size = { name = mass_character_list value = 1 }
+					}
+					ordered_in_list = {
+						variable = mass_character_list
+						save_scope_as = recipient
+					}
+					trigger_event = {
+						on_action = on_set_relation_hunjian_explicit
+						delayed = yes
+					}
 				}
 				clear_variable_list = mass_character_list
-				trigger_event = {
-					id = HM.0003
-					delayed = yes
-				}
 			}
 		}
 		else_if = {
